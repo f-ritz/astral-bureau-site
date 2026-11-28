@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Browser-based smoke tests: ensure mobile pages stay usable without sideways scrolling."""
 from functools import partial
+from shutil import which
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -24,7 +25,9 @@ routes = ["/", "/privacy.html", "/terms.html", "/service-policy.html"]
 
 try:
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        chrome = which("google-chrome") or which("google-chrome-stable")
+        assert chrome, "GitHub runner must provide system Chrome"
+        browser = playwright.chromium.launch(executable_path=chrome, headless=True, args=["--no-sandbox"])
         for width in sizes:
             page = browser.new_page(
                 viewport={"width": width, "height": 850},
