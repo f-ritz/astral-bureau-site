@@ -8,3 +8,20 @@
 /* Legal / policy pages */
 .legal-header{display:flex;justify-content:space-between;align-items:center;gap:30px;border-bottom:1px solid var(--line);padding:26px 0}.legal-nav{display:flex;gap:clamp(14px,3vw,35px);align-items:center;flex-wrap:wrap}.legal-nav a{color:var(--muted);font-size:12px}.legal-nav a:hover,.legal-copy a:hover,.legal-footer a:hover{color:var(--gold)}.legal-main{max-width:900px;padding:clamp(75px,9vw,126px) 0 110px;margin:auto}.legal-title{font-size:clamp(54px,8vw,92px);letter-spacing:-.05em;margin:0 0 20px;line-height:1.04}.legal-subtitle{font-family:Georgia,serif;color:#d1cabb;font-size:clamp(17px,2.3vw,24px);line-height:1.55;margin-bottom:28px}.legal-metadata{display:flex;gap:25px;color:var(--gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-top:1px solid var(--line);padding:20px 0 28px;flex-wrap:wrap}.legal-notice{padding:22px 25px;border-left:2px solid var(--gold);background:var(--ink2);font-size:14px;color:#ccd1d3;line-height:1.75;margin:9px 0 52px}.legal-notice strong{color:var(--paper)}.legal-copy h2{font-size:clamp(26px,3.6vw,36px);line-height:1.23;letter-spacing:-.025em;margin:47px 0 18px}.legal-copy p,.legal-copy li{font-size:15px;line-height:1.85;color:#c0c7cb}.legal-copy p{margin:0 0 20px}.legal-copy a,.services-note a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}.legal-copy ul{padding-left:23px;margin-bottom:22px}.legal-copy li{padding-left:6px;margin-bottom:9px}.legal-footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:35px 0 45px;flex-wrap:wrap;color:var(--quiet);font-size:11px;letter-spacing:.1em}.legal-footer span:first-child{color:var(--gold)}.legal-footer a{color:var(--muted)}.footer-right{row-gap:12px}.footer-right a{white-space:nowrap}
 @media(max-width:720px){.legal-header{align-items:start;flex-direction:column;gap:23px}.legal-nav{gap:14px}.legal-nav a{font-size:11px}.legal-main{padding:72px 0 78px}.legal-footer{flex-direction:column;gap:19px}.legal-notice{padding:20px 18px}.legal-copy h2{margin-top:35px}}
+
+/* Mobile polish: comfortable cards, stable header, and unclipped decorative captions. */
+@media(max-width:620px){
+  .services-grid{grid-template-columns:1fr}
+  .service-card{min-height:0}
+  .service-card h3{min-height:0}
+}
+@media(max-width:490px){
+  .brand,.brand-copy{min-width:0}
+  .brand-copy strong{font-size:9px;letter-spacing:.09em}
+  .hero-art{height:min(105vw,360px)}
+  .art-topline,.art-bottomline{
+    display:block;left:20px;right:20px;text-align:center;
+    font-size:8px;letter-spacing:.08em;line-height:1.5
+  }
+  .art-topline span:last-child,.art-bottomline span:last-child{display:none}
+}

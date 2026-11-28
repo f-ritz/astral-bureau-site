@@ -8,9 +8,14 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Validate public assets and links
         run: python3 scripts/check_site.py
+      - name: Install mobile-browser test dependencies
+        run: |
+          python3 -m pip install --user playwright==1.56.0
+      - name: Test mobile and tablet layouts
+        run: python3 scripts/test_mobile.py

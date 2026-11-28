@@ -2,12 +2,14 @@
 """Lightweight static-site validation, no third-party packages."""
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "public"
-EXPECTED = {"index.html", "style.css", "privacy.html", "terms.html", "service-policy.html", "_headers"}
+EXPECTED = {"index.html", "style.css", "privacy.html", "terms.html", "service-policy.html", "_headers", "favicon.svg"}
 assert SITE.is_dir(), "public/ folder missing"
+assert ElementTree.parse(SITE / "favicon.svg").getroot().tag.endswith("svg"), "favicon must be valid SVG"
 assert EXPECTED.issubset({p.name for p in SITE.iterdir()}), "missing site assets"
 assert not any(p.name in {".env", "README.md", "wrangler.jsonc", "LICENSE", ".gitignore"} for p in SITE.iterdir()), "non-public files found in public/"
 
@@ -35,6 +37,7 @@ for f in sorted(SITE.glob("*.html")):
     p.feed(f.read_text(encoding="utf-8"))
     assert p.has_title, f"{f.name}: <title> missing"
     assert p.noindex, f"{f.name}: prelaunch noindex missing"
+    assert "/favicon.svg" in p.links, f"{f.name}: favicon link missing"
     pages[f.name] = p
 
 for page, parsed in pages.items():
