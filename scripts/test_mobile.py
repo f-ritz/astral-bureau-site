@@ -35,7 +35,7 @@ try:
                 has_touch=width <= 600,
             )
             for route in routes:
-                response = page.goto(base + route, wait_until="networkidle")
+                response = page.goto(base + route, wait_until="domcontentloaded", timeout=20000)
                 assert response and response.status == 200, (width, route, "not served")
                 assert page.locator('link[rel="icon"][href="/favicon.svg"]').count() == 1, (width, route, "favicon missing")
                 dimensions = page.evaluate("""() => ({
