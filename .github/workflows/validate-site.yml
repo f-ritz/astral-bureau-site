@@ -17,6 +17,7 @@ jobs:
       - name: Check checkout and intake JavaScript syntax
         run: |
           node --check public/intake.js
+          node --check public/checkout-status.js
           node --check src/intake-worker.js
       - name: Install mobile-browser test dependencies
         run: |
