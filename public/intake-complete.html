@@ -23,7 +23,8 @@
 <h1 class="legal-title">Back at the Bureau.</h1>
 <p class="legal-subtitle">Your browser has returned from Stripe Checkout.</p>
 <div class="legal-notice"><strong>Payment verification:</strong> A browser redirect does not verify payment. Your intake is recorded in our private order register only after Stripe independently confirms successful payment to our secure server.</div>
-<p class="legal-subtitle">If you have just completed checkout, keep your Stripe receipt or confirmation. The Bureau will review any payment or fulfillment issues using Stripe's transaction record.</p>
+<p class="legal-subtitle" id="order-status" role="status" aria-live="polite">If you completed checkout, your payment will be verified independently. Keep your Stripe receipt or confirmation.</p>
+<script src="/checkout-status.js" defer></script>
 <a href="/index.html#readings" class="button button-outline">Return to readings <span aria-hidden="true">↗</span></a>
 </main>
 <footer class="legal-footer"><span>✳ &nbsp; THE ASTRAL BUREAU</span><span><a href="/privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms</a></span><span>© 2026</span></footer>
