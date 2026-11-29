@@ -19,6 +19,8 @@ jobs:
           node --check public/intake.js
           node --check public/checkout-status.js
           node --check src/intake-worker.js
+      - name: Verify fail-closed checkout Worker behavior
+        run: node scripts/test_worker_safe.mjs
       - name: Install mobile-browser test dependencies
         run: |
           python3 -m pip install --user playwright==1.56.0
