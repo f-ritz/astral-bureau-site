@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Verify published legal-policy promises and discoverability on the prelaunch site."""
+from pathlib import Path
+root = Path(__file__).resolve().parents[1] / "public"
+privacy = (root / "privacy.html").read_text(encoding="utf-8")
+refunds = (root / "refunds.html").read_text(encoding="utf-8")
+service = (root / "service-policy.html").read_text(encoding="utf-8")
+intake = (root / "intake.html").read_text(encoding="utf-8")
+home = (root / "index.html").read_text(encoding="utf-8")
+
+assert 'mailto:privacy@astralbureau.com' in privacy, "Privacy email missing"
+assert '12 months after the service is completed' in privacy, "12-month retention policy missing"
+assert '48 hours of submission' in privacy, "48-hour abandoned intake policy missing"
+assert 'deletion procedure covering all such copies must be verified' in privacy
+assert 'full refund at any time before the completed reading has been delivered' in refunds
+assert 'even if preparation has already begun' in refunds
+assert 'full refund before the scheduled session begins' in refunds
+assert 'rights or remedies that cannot legally be excluded' in refunds
+for name, content in [("home", home),("intake", intake),("service", service)]:
+    assert '/refunds.html' in content, f"{name}: refund policy is not linked"
+assert 'href="/refunds.html"' in intake
+assert 'id="checkout-button"' in intake and 'disabled aria-disabled="true"' in intake
+assert 'noindex' in refunds and 'noindex' in privacy
+print("PASS: privacy contact, retention promises, refund policy and prelaunch links")
