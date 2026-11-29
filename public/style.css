@@ -31,3 +31,10 @@
 .service-cta:hover{color:#f0d9af}
 .service-cta span{font-size:16px}
 .service-cta:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+/* The entire service card is one accessible link to its own intake. */
+a.service-card{color:inherit;text-decoration:none;cursor:pointer}
+a.service-card:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+a.service-card:hover .service-cta,
+a.service-card:focus-visible .service-cta{color:#f0d9af}
+a.service-card .service-cta{cursor:inherit}

@@ -57,6 +57,14 @@ try:
                     assert "Five-Year Outlook" in cards.nth(1).inner_text()
                     assert "$28" in cards.nth(1).inner_text()
                     assert page.locator(".service-cta").count() == 4
+                    expected = [
+                        "/intake.html?service=five-card",
+                        "/intake.html?service=outlook",
+                        "/intake.html?service=written",
+                        "/intake.html?service=live",
+                    ]
+                    assert [cards.nth(i).get_attribute("href") for i in range(4)] == expected
+                    assert page.locator(".service-card a").count() == 0, "avoid nested clickable links"
                 if route.startswith("/intake.html?"):
                     assert page.locator('label[for="client-name"]').count() == 1
                     assert page.locator('label[for="client-email"]').count() == 1
