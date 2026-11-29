@@ -395,7 +395,7 @@ async function handleStripeWebhook(req,env) {
   try {
     await syncPaidOrderToSheets(env,order,session,paidAt);
     await env.INTAKE_DB.prepare(
-      "UPDATE intake_orders SET synced_at=?, status='synced', payload='{}', sync_lock_until=NULL WHERE id=?"
+      "UPDATE intake_orders SET synced_at=?, status='synced', payload='{}', email='', sync_lock_until=NULL WHERE id=?"
     ).bind(new Date().toISOString(),id).run();
     return reply({received:true,recorded:true});
   } catch(err) {
