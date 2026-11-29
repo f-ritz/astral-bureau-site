@@ -3,7 +3,7 @@ import { webcrypto, createHmac } from 'node:crypto';
 import worker from '../src/intake-worker.js';
 
 // Isolated integration test: no live Stripe, Cloudflare, or Google credentials.
-globalThis.crypto=webcrypto;
+// Node 22+ exposes Web Crypto natively on globalThis.crypto.
 const origin='https://astralbureau.com';
 const stripeSecret='sk_test_LOCAL_ONLY_FAKE';
 const webhookSecret='whsec_LOCAL_ONLY_FAKE';
