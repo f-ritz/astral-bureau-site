@@ -25,7 +25,7 @@ Cloudflare dashboard production build settings:
 The dedicated asset directory prevents files like `README.md`, `.gitignore`, and Wrangler configuration from being uploaded as website content. `public/_headers` applies basic security headers and a temporary noindex header.
 
 ## Booking and privacy
-The site is an **informational catalogue with a disabled intake preview** at `/intake.html`. It does not accept client details or perform submission requests. Do not enable payments, appointment booking, or birth-data intake until a legitimate business contact address, finalized policies, secure data storage, retention rules, payment verification, and appropriate providers are configured and reviewed.
+The site is an **informational catalogue with disabled, service-specific intake previews** at `/intake.html?service=five-card`, `?service=outlook`, `?service=written`, and `?service=live`. It does not accept client details or perform submission requests. `src/intake-worker.js` is an inactive, paid-only checkout/Google Sheets backend prototype; see `docs/checkout-setup.md` for required configuration and safety review. Do not enable payments, appointment booking, or birth-data intake until a legitimate business contact address, finalized policies, secure data storage, retention rules, payment verification, and appropriate providers are configured, reviewed, and sandbox tested. Stripe Checkout Sessions are separate from previously created sandbox Payment Links.
 
 Keep `noindex` in pages and security headers until the user expressly approves search indexing. Do not commit secrets, personal documents, or client birth records.
 

@@ -69,3 +69,13 @@
 @media(max-width:950px){.intake-layout{grid-template-columns:minmax(0,1fr)}.intake-sidebar{max-width:760px;padding:22px 0 0}.intake-steps{display:grid;grid-template-columns:1fr 1fr}.intake-steps li:nth-child(even){padding-left:20px}.intake-masthead-grid{grid-template-columns:1fr 140px}.intake-sigil{width:140px;height:140px}.intake-sigil span{font-size:68px}}
 @media(max-width:650px){.intake-main{padding:62px 0 75px}.intake-masthead{padding-bottom:34px;margin-bottom:31px}.intake-masthead-grid{grid-template-columns:1fr}.intake-sigil{display:none}.intake-title{font-size:clamp(49px,11vw,66px)}.intake-notice{margin-top:32px;padding:18px;gap:12px}.intake-sheet-head{padding:18px 22px;font-size:8px}.intake-order{padding:29px 22px 34px}.intake-order h2{font-size:39px}.intake-fieldset{padding:27px 22px 32px}.intake-field-grid{grid-template-columns:1fr}.intake-wide{grid-column:auto}.intake-checks{grid-template-columns:1fr 1fr}.intake-submit{padding:26px 22px 32px}.intake-steps{grid-template-columns:1fr}.intake-steps li:nth-child(even){padding-left:0}}
 @media(max-width:390px){.intake-checks{grid-template-columns:1fr}.intake-sheet-head span:last-child{display:none}.intake-order-meta{grid-template-columns:1fr}.intake-order-meta div:nth-last-child(-n+2){border-bottom:1px solid #2e3b47}.intake-order-meta div:last-child{border-bottom:none}}
+
+/* Multi-service intake states: hidden fields remain completely invisible, and
+   disabled controls cannot submit private data before backend activation. */
+.intake-fieldset[hidden],#additional-questions[hidden]{display:none!important}
+.intake-field select{display:block;width:100%;min-height:51px;padding:14px 16px;border:1px solid #485464;border-radius:0;background:#111b25;color:#e5e4e1;font-family:"IBM Plex Sans",Arial,sans-serif;font-size:13px;color-scheme:dark}
+.intake-field select:disabled{opacity:1;color:#b6bdc1;cursor:not-allowed}
+#additional-questions>.intake-field{margin-top:20px}
+.intake-notice.intake-notice-active{border-color:#56654f;background:rgba(86,115,79,.11)}
+.intake-submit button:disabled{cursor:not-allowed;background:#9e8a68;opacity:.75}
+.intake-submit button:not(:disabled){cursor:pointer;background:var(--gold);opacity:1}

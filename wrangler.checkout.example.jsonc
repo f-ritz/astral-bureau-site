@@ -1,0 +1,29 @@
+{
+  // Example only. NOT used for the current static deployment.
+  // To activate, provision D1 and secrets, complete legal/privacy work,
+  // test Stripe sandbox end-to-end, then deliberately apply these settings
+  // to wrangler.jsonc and switch INTAKE_ENABLED to "true".
+  "name": "astral-bureau-site",
+  "main": "./src/intake-worker.js",
+  "compatibility_date": "2026-11-26",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "INTAKE_DB",
+      "database_name": "astral-bureau-intake",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "INTAKE_ENABLED": "false",
+    "PUBLIC_ORIGIN": "https://astralbureau.com",
+    "SHEET_ID": "1_zaCCwjYoFX_bCvO7Tw7iipkrygwP0F2jykl_un2KaI"
+  },
+  "triggers": {
+    "crons": ["0 5 * * *"]
+  }
+}
