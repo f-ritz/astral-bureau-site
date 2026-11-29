@@ -4,7 +4,7 @@ Public site: https://astralbureau.com
 Deployment: Cloudflare Workers Static Assets connected to GitHub, branch `main`.
 
 ## Layout
-- `public/` — **the only directory deployed to the website**. Contains HTML, CSS and Workers asset headers.
+- `public/` — **the only directory deployed to the website**. Contains HTML, CSS and Workers asset headers, including the inactive Five-Year Outlook intake preview.
 - `wrangler.jsonc` — explicit Worker name and `assets.directory` configuration.
 - `scripts/check_site.py` — validates required pages, internal links, noindex, and separation of public/private files.
 - `.github/workflows/validate-site.yml` — runs checks on pull requests and main pushes.
@@ -25,7 +25,7 @@ Cloudflare dashboard production build settings:
 The dedicated asset directory prevents files like `README.md`, `.gitignore`, and Wrangler configuration from being uploaded as website content. `public/_headers` applies basic security headers and a temporary noindex header.
 
 ## Booking and privacy
-This remains an **informational catalogue only**. Do not enable payments, appointment booking, or birth-data intake until a legitimate business contact address, finalized policies, secure data storage, retention rules, and payment providers are configured and reviewed.
+The site is an **informational catalogue with a disabled intake preview** at `/intake.html`. It does not accept client details or perform submission requests. Do not enable payments, appointment booking, or birth-data intake until a legitimate business contact address, finalized policies, secure data storage, retention rules, payment verification, and appropriate providers are configured and reviewed.
 
 Keep `noindex` in pages and security headers until the user expressly approves search indexing. Do not commit secrets, personal documents, or client birth records.
 
