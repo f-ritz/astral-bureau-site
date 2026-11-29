@@ -74,8 +74,8 @@ const keys=await webcrypto.subtle.generateKey({
 },true,['sign','verify']);
 const der=await webcrypto.subtle.exportKey('pkcs8',keys.privateKey);
 const b64=Buffer.from(der).toString('base64');
-const private_key='-----BEGIN PRIVATE KEY-----\\n'+b64+
-  '\\n-----END PRIVATE KEY-----';
+const private_key='-----BEGIN PRIVATE KEY-----\n'+b64+
+  '\n-----END PRIVATE KEY-----';
 const env={
   ASSETS:{fetch:async()=>new Response('site')},
   INTAKE_ENABLED:'true', INTAKE_DB:mockD1,
