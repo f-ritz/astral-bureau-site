@@ -1,8 +1,15 @@
 {
   "name": "astral-bureau-site",
+  "main": "./src/intake-worker.js",
   "compatibility_date": "2026-11-26",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "none"
+  },
+  "vars": {
+    "INTAKE_ENABLED": "false",
+    "PUBLIC_ORIGIN": "https://astralbureau.com",
+    "SHEET_ID": "1_zaCCwjYoFX_bCvO7Tw7iipkrygwP0F2jykl_un2KaI"
   }
 }
