@@ -21,6 +21,8 @@ jobs:
           node --check src/intake-worker.js
       - name: Verify fail-closed checkout Worker behavior
         run: node scripts/test_worker_safe.mjs
+      - name: Test Stripe webhook and Sheets sync with mocked providers
+        run: node scripts/test_worker_integration.mjs
       - name: Install mobile-browser test dependencies
         run: |
           python3 -m pip install --user playwright==1.56.0
