@@ -21,7 +21,7 @@ thread = Thread(target=server.serve_forever, daemon=True)
 thread.start()
 base = f"http://127.0.0.1:{server.server_port}"
 sizes = [320, 360, 390, 430, 600, 768, 1024]
-routes = ["/", "/privacy.html", "/terms.html", "/service-policy.html"]
+routes = ["/", "/intake.html", "/privacy.html", "/terms.html", "/service-policy.html"]
 
 try:
     with sync_playwright() as playwright:
@@ -47,9 +47,15 @@ try:
                 assert dimensions["body"] <= dimensions["visible"] + 1, (width, route, dimensions)
                 assert page.locator("h1").is_visible(), (width, route, "heading hidden")
                 if route == "/":
-                    assert page.get_by_text("$17", exact=True).is_visible()
+                    assert page.get_by_text("$17", exact=True).count() == 0
                     assert page.get_by_text("$28", exact=True).is_visible()
                     assert page.locator(".nav a").count() == 4
+                if route == "/intake.html":
+                    assert page.locator('label[for="client-name"]').count() == 1
+                    assert page.locator("fieldset[disabled]").count() == 3
+                    assert page.locator("form").count() == 0, "preview must not submit data"
+                    assert page.locator(".intake-submit button").is_disabled()
+                    assert page.locator(".intake-order-meta").get_by_text("5 business days after complete intake").is_visible()
             page.close()
             print(f"PASS: {width}px (all pages)")
         browser.close()
