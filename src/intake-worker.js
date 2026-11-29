@@ -158,7 +158,6 @@ async function startCheckout(req, env) {
   const origin = new URL(env.PUBLIC_ORIGIN).origin;
   const body = new URLSearchParams();
   body.set('mode','payment');
-  body.set('payment_method_types[0]','card');
   body.set('customer_email', intake.payload.email);
   body.set('client_reference_id', id);
   body.set('line_items[0][price_data][currency]','usd');
@@ -361,6 +360,19 @@ async function handleStripeWebhook(req,env) {
   let event;
   try { event=JSON.parse(raw); }
   catch { return reply({error:'Malformed webhook.'},400); }
+  if(['checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type)) {
+    const session=event.data?.object;
+    const id=session?.metadata?.order_id;
+    if(id && session?.id && session?.client_reference_id===id) {
+      // A signed failure/expiry should not leave unpaid personal answers stored.
+      const failureStatus=event.type==='checkout.session.expired' ? 'expired' : 'failed';
+      await env.INTAKE_DB.prepare(
+        "UPDATE intake_orders SET status=?, payload='{}', email='' " +
+        "WHERE id=? AND stripe_session_id=? AND synced_at IS NULL"
+      ).bind(failureStatus,id,session.id).run();
+    }
+    return reply({received:true});
+  }
   if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) {
     return reply({received:true});
   }
@@ -371,8 +383,12 @@ async function handleStripeWebhook(req,env) {
   const id=session.metadata?.order_id;
   const productCode=session.metadata?.product_code;
   const product=PRODUCTS[productCode];
+  // Verify the pre-tax fixed price. A future legally configured tax charge can
+  // increase amount_total without invalidating an otherwise paid order.
+  const subtotal=session.amount_subtotal ?? session.amount_total;
   if(!id || !product || session.currency!=='usd' ||
-     session.amount_total!==product.cents || session.client_reference_id!==id) {
+     subtotal!==product.cents || session.amount_total<subtotal ||
+     session.client_reference_id!==id) {
     return reply({error:'Session details mismatch.'},400);
   }
   const order=await env.INTAKE_DB.prepare('SELECT * FROM intake_orders WHERE id=?').bind(id).first();
@@ -406,11 +422,29 @@ async function handleStripeWebhook(req,env) {
   }
 }
 
+async function getOrderStatus(req,env) {
+  if(!ready(env)) return reply({status:'unavailable'},503);
+  const id=new URL(req.url).searchParams.get('session_id') || '';
+  if(!/^cs_[A-Za-z0-9_]{16,}$/.test(id)) {
+    return reply({status:'invalid'},400);
+  }
+  const record=await env.INTAKE_DB.prepare(
+    'SELECT status, synced_at FROM intake_orders WHERE stripe_session_id=?'
+  ).bind(id).first();
+  // Never return names, birth information, questions, or payment card details.
+  if(!record) return reply({status:'unconfirmed'});
+  return reply({status:record.synced_at ? 'confirmed' : 'unconfirmed'});
+}
+
 export default {
   async fetch(req,env) {
     const path = new URL(req.url).pathname;
     if(path==='/api/intake-status' && req.method==='GET') {
       return reply({intake_enabled:ready(env)});
+    }
+    if(path==='/api/order-status' && req.method==='GET') {
+      try{return await getOrderStatus(req,env);}
+      catch{return reply({status:'unavailable'},503);}
     }
     if(path==='/api/start-checkout' && req.method==='POST') {
       try{return await startCheckout(req,env);}
