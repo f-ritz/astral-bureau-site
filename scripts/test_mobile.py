@@ -21,7 +21,7 @@ thread = Thread(target=server.serve_forever, daemon=True)
 thread.start()
 base = f"http://127.0.0.1:{server.server_port}"
 sizes = [320, 360, 390, 430, 600, 768, 1024]
-routes = ["/", "/intake.html", "/privacy.html", "/terms.html", "/service-policy.html"]
+routes = ["/", "/intake.html?service=five-card", "/intake.html?service=outlook", "/intake.html?service=written", "/intake.html?service=live", "/intake-complete.html", "/privacy.html", "/terms.html", "/service-policy.html"]
 
 try:
     with sync_playwright() as playwright:
@@ -50,12 +50,38 @@ try:
                     assert page.get_by_text("$17", exact=True).count() == 0
                     assert page.get_by_text("$28", exact=True).is_visible()
                     assert page.locator(".nav a").count() == 4
-                if route == "/intake.html":
+                    cards = page.locator(".services-grid .service-card")
+                    assert cards.count() == 4
+                    assert "Five-Card Reading" in cards.nth(0).inner_text()
+                    assert "$22" in cards.nth(0).inner_text()
+                    assert "Five-Year Outlook" in cards.nth(1).inner_text()
+                    assert "$28" in cards.nth(1).inner_text()
+                    assert page.locator(".service-cta").count() == 4
+                if route.startswith("/intake.html?"):
                     assert page.locator('label[for="client-name"]').count() == 1
-                    assert page.locator("fieldset[disabled]").count() == 3
-                    assert page.locator("form").count() == 0, "preview must not submit data"
+                    assert page.locator('label[for="client-email"]').count() == 1
+                    assert page.locator("fieldset[disabled]").count() == 6
+                    assert page.locator("form").count() == 1
                     assert page.locator(".intake-submit button").is_disabled()
-                    assert page.locator(".intake-order-meta").get_by_text("5 business days after complete intake").is_visible()
+                    assert page.locator('input[id="adult-confirmation"]').count() == 1
+                    assert page.locator("#intake-notice-title").inner_text() == "Preview only — checkout is not open."
+                    if route.endswith("five-card"):
+                        assert "Five-Card Reading" in page.locator("#intake-order-heading").inner_text()
+                        assert "$22" in page.locator("#service-price").inner_text()
+                        assert page.locator("#card-fields").is_visible()
+                        assert not page.locator("#outlook-fields").is_visible()
+                        assert not page.locator("#additional-questions").is_visible()
+                    if route.endswith("outlook"):
+                        assert "$28" in page.locator("#service-price").inner_text()
+                        assert page.locator("#outlook-fields").is_visible()
+                        assert not page.locator("#card-fields").is_visible()
+                        assert "5 business days after complete intake" in page.locator("#service-delivery").inner_text()
+                    if route.endswith("written"):
+                        assert "$35" in page.locator("#service-price").inner_text()
+                        assert page.locator("#additional-questions").is_visible()
+                    if route.endswith("live"):
+                        assert "$53" in page.locator("#service-price").inner_text()
+                        assert page.locator("#live-fields").is_visible()
             page.close()
             print(f"PASS: {width}px (all pages)")
         browser.close()
