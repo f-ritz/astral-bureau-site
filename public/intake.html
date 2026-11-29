@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111823">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Preview the information requested for The Astral Bureau's $28 written Five-Year Outlook. Online intake submissions are not yet open.">
+  <meta name="description" content="A personal intake preview for The Astral Bureau's readings and consultations. Submissions are unavailable until verified checkout is configured.">
   <link rel="canonical" href="https://astralbureau.com/intake.html">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>Five-Year Outlook Intake | The Astral Bureau</title>
+  <title>Reading Intake | The Astral Bureau</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/intake.css">
+  <script src="/intake.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,60 +32,69 @@
       </nav>
     </header>
 
-    <main id="main" class="intake-main">
+    <main class="intake-main" id="main">
       <div class="intake-masthead">
         <p class="eyebrow">THE ASTRAL BUREAU / CLIENT INTAKE</p>
         <div class="intake-masthead-grid">
           <div>
             <h1 class="intake-title">A little context.<br><em>A more personal reading.</em></h1>
-            <p class="intake-lede">Your Five-Year Outlook begins with a birth date and the subjects you want to explore. We ask for what the reading needs—nothing more.</p>
+            <p class="intake-lede" id="intake-lede">Choose your reading and share only the information needed to prepare it.</p>
           </div>
-          <div class="intake-sigil" aria-hidden="true"><span>✳</span><small>FORM 001 / FIVE-YEAR OUTLOOK</small></div>
+          <div class="intake-sigil" aria-hidden="true"><span>✳</span><small id="intake-form-code">FORM 001 / CLIENT INTAKE</small></div>
         </div>
         <div class="intake-notice" id="preview-notice" role="status">
           <span class="intake-notice-mark" aria-hidden="true">✦</span>
-          <div><strong>Preview only — submissions are not open.</strong>
-          <p>This page does not send, save, or process any client information. Its fields will be enabled only after secure order verification and the client-data policy are in place.</p></div>
+          <div><strong id="intake-notice-title">Preview only — checkout is not open.</strong>
+            <p id="intake-notice-details">The fields below are disabled. No answers are sent to The Astral Bureau, Stripe, or Google Sheets while the secure payment connection is being configured.</p>
+          </div>
         </div>
       </div>
 
       <div class="intake-layout">
-        <div class="intake-sheet" aria-describedby="preview-notice">
-          <div class="intake-sheet-head">
-            <span>CLIENT DETAILS</span><span>FIVE-YEAR OUTLOOK / 01</span>
-          </div>
-
+        <form class="intake-sheet" id="reading-intake" novalidate aria-describedby="preview-notice">
+          <input id="product-code" type="hidden" name="product_code" value="OUTLOOK-28">
+          <div class="intake-sheet-head"><span>CLIENT DETAILS</span><span id="service-sheet-code">FIVE-YEAR OUTLOOK / 02</span></div>
           <section class="intake-order" aria-labelledby="intake-order-heading">
             <p class="intake-kicker">01 / YOUR READING</p>
-            <h2 id="intake-order-heading">The Five-Year Outlook</h2>
-            <p>A personal five-year numerology reading with basic Chinese astrology context, delivered as a written PDF.</p>
+            <h2 id="intake-order-heading">Five-Year Outlook</h2>
+            <p id="intake-order-description">A personal five-year numerology reading with basic Chinese astrology context, delivered as a written PDF.</p>
             <dl class="intake-order-meta">
-              <div><dt>Service</dt><dd>Written reading</dd></div>
-              <div><dt>Price</dt><dd>$28 USD</dd></div>
-              <div><dt>Format</dt><dd>1–3-page PDF</dd></div>
-              <div><dt>Delivery</dt><dd>5 business days after complete intake</dd></div>
+              <div><dt>Service</dt><dd id="service-kind">Written reading</dd></div>
+              <div><dt>Price</dt><dd id="service-price">$28 USD</dd></div>
+              <div><dt>Format</dt><dd id="service-format">1–3-page PDF</dd></div>
+              <div><dt>Delivery</dt><dd id="service-delivery">5 business days after complete intake</dd></div>
             </dl>
-            <p class="intake-hint">When online intake opens, your secure invitation will identify the paid order and use the checkout email for delivery. You will not need to re-enter payment details.</p>
+            <p class="intake-hint">Fill out the intake first. When checkout opens, you will continue to Stripe to pay securely. <strong>Nothing is added to our Google Sheets order register until Stripe verifies payment.</strong></p>
           </section>
 
-          <!-- Deliberately NOT a form element. No data can be submitted until a verified backend is connected. -->
-          <fieldset class="intake-fieldset" disabled>
-            <legend><span>02 / ABOUT YOU</span></legend>
+          <fieldset class="intake-fieldset" id="contact-fields" disabled>
+            <legend><span>02 / CONTACT INFORMATION</span></legend>
             <div class="intake-field-grid">
-              <div class="intake-field intake-wide">
+              <div class="intake-field">
                 <label for="client-name">Name <span class="optional">(optional)</span></label>
                 <input id="client-name" name="name" type="text" maxlength="100" autocomplete="off" placeholder="What should we call you?">
-                <p class="intake-help">Your first name or a nickname is fine. Your legal name isn't required.</p>
+                <p class="intake-help">A nickname is fine. Your legal name isn't required.</p>
               </div>
+              <div class="intake-field">
+                <label for="client-email">Email <span class="required">(required)</span></label>
+                <input id="client-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+                <p class="intake-help">We'll use this for your order and delivery details.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="intake-fieldset" id="outlook-fields" disabled>
+            <legend><span>03 / YOUR BIRTH DETAILS</span></legend>
+            <div class="intake-field-grid">
               <div class="intake-field">
                 <label for="birth-date">Date of birth <span class="required">(required)</span></label>
                 <input id="birth-date" name="birth_date" type="date" required>
-                <p class="intake-help">Needed to calculate your five-year cycles.</p>
+                <p class="intake-help">Needed to calculate your five-year numerology cycles.</p>
               </div>
               <div class="intake-field">
                 <label for="birth-time">Time of birth <span class="optional">(optional)</span></label>
                 <input id="birth-time" name="birth_time" type="time">
-                <p class="intake-help">Leave blank if you don't know it.</p>
+                <p class="intake-help">Leave it blank if you don't know.</p>
               </div>
               <div class="intake-field">
                 <label for="birth-city">Birth city <span class="optional">(optional)</span></label>
@@ -94,13 +104,21 @@
                 <label for="birth-country">Birth country <span class="optional">(optional)</span></label>
                 <input id="birth-country" name="birth_country" type="text" maxlength="120" placeholder="Country">
               </div>
+              <div class="intake-field">
+                <label for="birth-time-certainty">How accurate is your birth time? <span class="optional">(optional)</span></label>
+                <select id="birth-time-certainty" name="birth_time_certainty">
+                  <option value="Unknown">Unknown / not provided</option>
+                  <option value="Exact">Exact, from a record</option>
+                  <option value="Approximate">Approximate</option>
+                </select>
+              </div>
             </div>
-            <p class="intake-section-note">Birthplace and time can clarify calendar-boundary details, but are not essential for every calculation in this reading.</p>
+            <p class="intake-section-note">Birthplace and time can clarify calendar-boundary details, but aren't essential for every calculation in this reading.</p>
           </fieldset>
 
-          <fieldset class="intake-fieldset" disabled>
-            <legend><span>03 / WHAT'S ON YOUR MIND</span></legend>
-            <p class="intake-section-lede">The five-year outlook covers the same underlying interpretation regardless of what you choose here. These details simply help us tailor the emphasis.</p>
+          <fieldset class="intake-fieldset" id="outlook-context-fields" disabled>
+            <legend><span>04 / YOUR INTERESTS</span></legend>
+            <p class="intake-section-lede">The five-year outlook covers the same underlying interpretation regardless of your selections. This only changes what we emphasize.</p>
             <div class="intake-field intake-wide">
               <span class="intake-label">Areas of interest <span class="optional">(optional)</span></span>
               <div class="intake-checks" aria-label="Areas of interest">
@@ -113,34 +131,67 @@
               </div>
             </div>
             <div class="intake-field intake-wide">
-              <label for="client-context">Anything else you'd like considered? <span class="optional">(optional)</span></label>
-              <textarea id="client-context" name="context" rows="5" maxlength="1500" placeholder="A question, a theme, or some background you think is useful…"></textarea>
-              <p class="intake-help">Please avoid submitting sensitive details about other people without their permission.</p>
+              <label for="outlook-context">Anything else you want considered? <span class="optional">(optional)</span></label>
+              <textarea id="outlook-context" name="outlook_context" rows="4" maxlength="1500" placeholder="A question, theme, or background that's useful…"></textarea>
             </div>
           </fieldset>
 
-          <fieldset class="intake-fieldset intake-final-fieldset" disabled>
-            <legend><span>04 / BEFORE YOU SEND</span></legend>
-            <label class="intake-confirm"><input type="checkbox" name="acknowledgment" required><span>I have reviewed the <a href="/privacy.html">privacy notice</a> and <a href="/service-policy.html">service information</a>, and understand this is an interpretive reading rather than a guaranteed prediction.</span></label>
-            <p class="intake-help">Final client-data, payment, and refund terms will be published before submissions open.</p>
+          <fieldset class="intake-fieldset" id="card-fields" disabled hidden>
+            <legend><span>03 / YOUR QUESTION</span></legend>
+            <p class="intake-section-lede" id="card-question-help">A five-card reading explores one focused question.</p>
+            <div class="intake-field intake-wide">
+              <label for="question-one">Your question <span class="required">(required)</span></label>
+              <textarea id="question-one" name="question_one" rows="3" maxlength="700" placeholder="What would you like the cards to explore?" required></textarea>
+            </div>
+            <div id="additional-questions" hidden>
+              <div class="intake-field intake-wide">
+                <label for="question-two">Second question <span class="optional">(optional)</span></label>
+                <textarea id="question-two" name="question_two" rows="3" maxlength="700"></textarea>
+              </div>
+              <div class="intake-field intake-wide">
+                <label for="question-three">Third question <span class="optional">(optional)</span></label>
+                <textarea id="question-three" name="question_three" rows="3" maxlength="700"></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="intake-fieldset" id="live-fields" disabled hidden>
+            <legend><span>04 / ARRANGING YOUR SESSION</span></legend>
+            <p class="intake-section-lede">The live consultation is planned as a 30-minute video call. Availability will be coordinated after payment.</p>
+            <div class="intake-field-grid">
+              <div class="intake-field">
+                <label for="client-timezone">Your time zone <span class="required">(required)</span></label>
+                <input id="client-timezone" name="time_zone" type="text" maxlength="100" placeholder="e.g., America/New_York">
+              </div>
+              <div class="intake-field">
+                <label for="session-availability">Scheduling preferences <span class="optional">(optional)</span></label>
+                <input id="session-availability" name="availability" type="text" maxlength="250" placeholder="Days / times that work for you">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="intake-fieldset intake-final-fieldset" id="agreement-fields" disabled>
+            <legend><span>05 / BEFORE CHECKOUT</span></legend>
+            <label class="intake-confirm"><input id="acknowledgment" type="checkbox" name="acknowledgment" required><span>I have reviewed the <a href="/privacy.html">privacy notice</a> and <a href="/service-policy.html">service information</a>, and understand this is an interpretive reading rather than a guaranteed prediction.</span></label>
+            <p class="intake-help">Final payment, cancellation and privacy terms will be published before checkout opens.</p>
           </fieldset>
 
           <div class="intake-submit">
-            <button type="button" class="button button-primary" disabled aria-disabled="true">Submissions not yet open <span aria-hidden="true">↗</span></button>
-            <p>Nothing you enter on this preview can be submitted. We will enable intake only after the paid-order connection is tested.</p>
+            <button id="checkout-button" type="submit" class="button button-primary" disabled aria-disabled="true">Checkout not yet available <span aria-hidden="true">↗</span></button>
+            <p id="checkout-help" role="status" aria-live="polite">For now, the form is a preview only. Your answers cannot be submitted or saved.</p>
           </div>
-        </div>
+        </form>
 
         <aside class="intake-sidebar" aria-label="How the reading is prepared">
           <div class="intake-aside-top"><span>THE PROCESS</span><span aria-hidden="true">✳</span></div>
-          <h2>From your<br><em>details to a reading.</em></h2>
+          <h2>Your reading,<br><em>in four steps.</em></h2>
           <ol class="intake-steps">
-            <li><span>01</span><div><strong>Confirm your order</strong><p>A private invitation is associated with your verified Stripe purchase.</p></div></li>
-            <li><span>02</span><div><strong>Complete your intake</strong><p>Tell us your birth date and anything you want the written reading to address.</p></div></li>
-            <li><span>03</span><div><strong>We prepare your report</strong><p>Your five-year numerology cycles and Chinese astrology context are calculated and interpreted.</p></div></li>
-            <li><span>04</span><div><strong>Receive your PDF</strong><p>Delivery is due within five business days of a verified complete intake.</p></div></li>
+            <li><span>01</span><div><strong>Choose your reading</strong><p>Each service asks only for the details it needs.</p></div></li>
+            <li><span>02</span><div><strong>Share your information</strong><p>Provide a question or birth date, along with your email for delivery.</p></div></li>
+            <li><span>03</span><div><strong>Pay securely</strong><p>Checkout is handled by Stripe. A payment must succeed before the intake is transferred into our private order register.</p></div></li>
+            <li><span>04</span><div><strong>Receive your reading</strong><p id="fulfillment-step">For the $28 written outlook, delivery is due within five business days of complete intake and payment.</p></div></li>
           </ol>
-          <div class="intake-privacy-note"><span aria-hidden="true">◇</span><p>We don't need your legal name. The purpose of intake is to personalize a reading, not to establish your identity.</p></div>
+          <div class="intake-privacy-note"><span aria-hidden="true">◇</span><p>We don't need your legal name. A first name or nickname is plenty.</p></div>
           <a class="intake-backlink" href="/index.html#readings">← Return to the readings</a>
         </aside>
       </div>
