@@ -1,5 +1,5 @@
 {
-  // Example only. NOT used for the current static deployment.
+  // Example for review; production binding now lives in wrangler.jsonc.
   // To activate, provision D1 and secrets, complete legal/privacy work,
   // test Stripe sandbox end-to-end, then deliberately apply these settings
   // to wrangler.jsonc and switch INTAKE_ENABLED to "true".
@@ -15,7 +15,7 @@
     {
       "binding": "INTAKE_DB",
       "database_name": "astral-bureau-intake",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "3f07b280-9ef9-42e6-b570-28cedea2d606"
     }
   ],
   "vars": {
