@@ -25,6 +25,8 @@ jobs:
         run: node scripts/test_worker_safe.mjs
       - name: Test Stripe webhook and Sheets sync with mocked providers
         run: node scripts/test_worker_integration.mjs
+      - name: Test mocked Google Sheets and Drive retention automation
+        run: node scripts/test_retention.mjs
       - name: Install mobile-browser test dependencies
         run: |
           python3 -m pip install --user playwright==1.56.0
