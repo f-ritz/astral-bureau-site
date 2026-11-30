@@ -1,3 +1,4 @@
+// Separate Cloudflare Worker for Stripe sandbox checkout verification; production checkout remains disabled.
 {
   "name": "astral-bureau-sandbox",
   "main": "./src/intake-worker.js",
