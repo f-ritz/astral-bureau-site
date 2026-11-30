@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const config=JSON.parse(readFileSync(join(fileURLToPath(new URL('..',import.meta.url)),'wrangler.jsonc'),'utf8'));
+assert.deepEqual(config.triggers.crons,['0 * * * *']);
+assert.equal(config.vars.INTAKE_ENABLED,'false');
+
 import worker from '../src/intake-worker.js';
 
 const origin='https://astralbureau.com';

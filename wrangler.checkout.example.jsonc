@@ -24,6 +24,6 @@
     "SHEET_ID": "1_zaCCwjYoFX_bCvO7Tw7iipkrygwP0F2jykl_un2KaI"
   },
   "triggers": {
-    "crons": ["0 5 * * *"]
+    "crons": ["0 * * * *"]
   }
 }
