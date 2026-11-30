@@ -5,6 +5,11 @@ import {fileURLToPath} from 'node:url';
 const config=JSON.parse(readFileSync(join(fileURLToPath(new URL('..',import.meta.url)),'wrangler.jsonc'),'utf8'));
 assert.deepEqual(config.triggers.crons,['0 * * * *']);
 assert.equal(config.vars.INTAKE_ENABLED,'false');
+assert.equal(config.d1_databases?.length,1);
+assert.equal(config.d1_databases[0].binding,'INTAKE_DB');
+assert.equal(config.d1_databases[0].database_name,'astral-bureau-intake');
+assert.equal(config.d1_databases[0].database_id,'3f07b280-9ef9-42e6-b570-28cedea2d606');
+
 
 import worker from '../src/intake-worker.js';
 
