@@ -7,6 +7,13 @@
     "binding": "ASSETS",
     "not_found_handling": "none"
   },
+  "d1_databases": [
+    {
+      "binding": "INTAKE_DB",
+      "database_name": "astral-bureau-intake",
+      "database_id": "3f07b280-9ef9-42e6-b570-28cedea2d606"
+    }
+  ],
   "triggers": {"crons": ["0 * * * *"]},
   "vars": {
     "INTAKE_ENABLED": "false",
