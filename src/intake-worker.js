@@ -1,3 +1,5 @@
+import { syncStripeRefund } from './refund-sync.js';
+
 /**
  * The Astral Bureau — Cloudflare Worker checkout / paid-intake sync.
  *
@@ -70,7 +72,6 @@ function validateIntake(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid intake.');
   const product = PRODUCTS[input.product_code];
   if (!product) throw new Error('Unknown reading.');
-  // The live consultation is not bookable even if this endpoint is called directly.
   if (input.product_code === 'LIVE-53') throw new Error('Live consultations are coming soon.');
   if (input.acknowledgment !== true || input.adult_confirmed !== true) {
     throw new Error('Please confirm the service terms and adult eligibility.');
@@ -355,49 +356,8 @@ async function syncPaidOrderToSheets(env,order,session,paidAt) {
   if(!response.ok) throw new Error('Sheets paid-order write failed.');
 }
 
-
-/**
- * Sync Stripe-signed refund events to paid orders, identified by Stripe
- * PaymentIntent ID; never expose intake answers through refund events.
- */
-async function syncRefundToSheets(env,event) {
-  const obj=event.data?.object;
-  const isChargeRefund=event.type==='charge.refunded';
-  if(!obj || !/^evt_[A-Za-z0-9]+$/.test(event.id || '')) {
-    throw new Error('Invalid refund event.');
-  }
-  if(isChargeRefund && (obj.object!=='charge' ||
-    !Number.isInteger(obj.amount_refunded) || !Number.isInteger(obj.amount))) {
-    throw new Error('Invalid charge refund event.');
-  }
-  if(!isChargeRefund && obj.object!=='refund') {
-    throw new Error('Invalid failed refund event.');
-  }
-  const paymentIntent=obj.payment_intent;
-  if(typeof paymentIntent!=='string' || !/^pi_[A-Za-z0-9]+$/.test(paymentIntent)) {
-    return {ignored:true};
-  }
-  const token=await googleAccessToken(env);
-  const sheetRows=await googleGetValues(env,token,"'Order Records'!A2:AE101");
-  const index=sheetRows.findIndex(x=>x && x[28]===paymentIntent); // AC: Payment Intent ID
-  if(index<0) return {ignored:true}; // Unrelated to orders in this register.
-  const existing=sheetRows[index];
-  const product=PRODUCTS[existing[4]];
-  if(!product) return {ignored:true};
-  const marker='Stripe event '+event.id+':';
-  const prior=String(existing[30] || ''); // AE: Internal notes
-  if(prior.includes(marker)) return {already_recorded:true};
-  let status,detail;
-  if(event.type==='refund.failed') {
-    status='Refund failed';
-    detail='Refund failed — manual review in Stripe (refund '+obj.id+')';
-  } else {
-    if(obj.currency!=='usd' || obj.amount!==product.cents ||
-      obj.amount_refunded<=0 || obj.amount_refunded>obj.amount) {
-      throw new Error('Refund details do not match order.');
-    }
-    status=obj.amount_refunded===obj.amount ? 'Refunded' : 'Partially refunded';
-    detail=status+' 
+async function handleStripeWebhook(req,env) {
+  if(!backendConfigured(env)) return reply({error:'Webhook not configured.'},503);
   const raw=await req.text();
   const valid=await verifyStripeSignature(raw,req.headers.get('Stripe-Signature'),
     env.STRIPE_WEBHOOK_SECRET);
@@ -406,7 +366,7 @@ async function syncRefundToSheets(env,event) {
   try { event=JSON.parse(raw); }
   catch { return reply({error:'Malformed webhook.'},400); }
   if(['charge.refunded','refund.failed'].includes(event.type)) {
-    const result=await syncRefundToSheets(env,event);
+    const result=await syncStripeRefund(env,event,{googleAccessToken,googleGetValues,PRODUCTS});
     return reply({received:true,...result});
   }
   if(['checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type)) {
@@ -473,258 +433,6 @@ async function syncRefundToSheets(env,event) {
 
 async function getOrderStatus(req,env) {
   if(!backendConfigured(env)) return reply({status:'unavailable'},503);
-  const id=new URL(req.url).searchParams.get('session_id') || '';
-  if(!/^cs_[A-Za-z0-9_]{16,}$/.test(id)) {
-    return reply({status:'invalid'},400);
-  }
-  const record=await env.INTAKE_DB.prepare(
-    'SELECT status, synced_at FROM intake_orders WHERE stripe_session_id=?'
-  ).bind(id).first();
-  // Never return names, birth information, questions, or payment card details.
-  if(!record) return reply({status:'unconfirmed'});
-  return reply({status:record.synced_at ? 'confirmed' : 'unconfirmed'});
-}
-
-export default {
-  async fetch(req,env) {
-    const path = new URL(req.url).pathname;
-    if(path==='/api/intake-status' && req.method==='GET') {
-      return reply({intake_enabled:ready(env)});
-    }
-    if(path==='/api/order-status' && req.method==='GET') {
-      try{return await getOrderStatus(req,env);}
-      catch{return reply({status:'unavailable'},503);}
-    }
-    if(path==='/api/start-checkout' && req.method==='POST') {
-      try{return await startCheckout(req,env);}
-      catch{return reply({error:'Checkout is temporarily unavailable.'},503);}
-    }
-    if(path==='/api/stripe-webhook' && req.method==='POST') {
-      try{return await handleStripeWebhook(req,env);}
-      catch{return reply({error:'Webhook processing failed; Stripe should retry.'},503);}
-    }
-    if(path.startsWith('/api/')) return reply({error:'Not found.'},404);
-    return env.ASSETS.fetch(req);
-  },
-  async scheduled(event,env,ctx) {
-    if(!env.INTAKE_DB) return;
-    // Abandoned orders are removed 48h after creation; Stripe sessions expire
-    // after 24h. Synced rows keep only IDs/status, not intake answers.
-    const cutoff = new Date(Date.now()-48*60*60*1000).toISOString();
-    ctx.waitUntil(env.INTAKE_DB.prepare(
-      "DELETE FROM intake_orders WHERE status='pending' AND submitted_at < ?"
-    ).bind(cutoff).run());
-  }
-};
-+(obj.amount_refunded/100).toFixed(2)+' of 
-  const raw=await req.text();
-  const valid=await verifyStripeSignature(raw,req.headers.get('Stripe-Signature'),
-    env.STRIPE_WEBHOOK_SECRET);
-  if(!valid) return reply({error:'Invalid webhook signature.'},400);
-  let event;
-  try { event=JSON.parse(raw); }
-  catch { return reply({error:'Malformed webhook.'},400); }
-  if(['checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type)) {
-    const session=event.data?.object;
-    const id=session?.metadata?.order_id;
-    if(id && session?.id && session?.client_reference_id===id) {
-      // A signed failure/expiry should not leave unpaid personal answers stored.
-      const failureStatus=event.type==='checkout.session.expired' ? 'expired' : 'failed';
-      await env.INTAKE_DB.prepare(
-        "UPDATE intake_orders SET status=?, payload='{}', email='' " +
-        "WHERE id=? AND stripe_session_id=? AND synced_at IS NULL"
-      ).bind(failureStatus,id,session.id).run();
-    }
-    return reply({received:true});
-  }
-  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) {
-    return reply({received:true});
-  }
-  const session=event.data?.object;
-  if(!session || session.object!=='checkout.session' || session.payment_status!=='paid') {
-    return reply({received:true});
-  }
-  const id=session.metadata?.order_id;
-  const productCode=session.metadata?.product_code;
-  const product=PRODUCTS[productCode];
-  // Verify the pre-tax fixed price. A future legally configured tax charge can
-  // increase amount_total without invalidating an otherwise paid order.
-  const subtotal=session.amount_subtotal ?? session.amount_total;
-  if(!id || !product || session.currency!=='usd' ||
-     subtotal!==product.cents || session.amount_total<subtotal ||
-     session.client_reference_id!==id) {
-    return reply({error:'Session details mismatch.'},400);
-  }
-  const order=await env.INTAKE_DB.prepare('SELECT * FROM intake_orders WHERE id=?').bind(id).first();
-  if(!order || order.stripe_session_id!==session.id || order.product_code!==productCode) {
-    return reply({error:'Paid session not linked to an intake.'},503);
-  }
-  if(order.synced_at) return reply({received:true,already_synced:true});
-  const eventTime=typeof event.created==='number'?new Date(event.created*1000):new Date();
-  const paidAt=eventTime.toISOString();
-  const lockUntil=Math.floor(Date.now()/1000)+120;
-  const lock=await env.INTAKE_DB.prepare(
-    'UPDATE intake_orders SET status=?, paid_at=?, sync_lock_until=? ' +
-    'WHERE id=? AND synced_at IS NULL AND (sync_lock_until IS NULL OR sync_lock_until < ?)'
-  ).bind('paid',paidAt,lockUntil,id,Math.floor(Date.now()/1000)).run();
-  if(!lock.meta || lock.meta.changes!==1) {
-    // Concurrent webhook handler is processing this same session. Retry rather
-    // than acknowledging before the Google Sheets write actually succeeds.
-    return reply({error:'Order sync is processing.'},503);
-  }
-  try {
-    await syncPaidOrderToSheets(env,order,session,paidAt);
-    await env.INTAKE_DB.prepare(
-      "UPDATE intake_orders SET synced_at=?, status='synced', payload='{}', email='', sync_lock_until=NULL WHERE id=?"
-    ).bind(new Date().toISOString(),id).run();
-    return reply({received:true,recorded:true});
-  } catch(err) {
-    await env.INTAKE_DB.prepare('UPDATE intake_orders SET sync_lock_until=NULL WHERE id=?')
-      .bind(id).run();
-    // Return non-2xx so Stripe retries the webhook. No client PII in logs.
-    return reply({error:'Paid order could not be recorded; retry needed.'},503);
-  }
-}
-
-async function getOrderStatus(req,env) {
-  if(!ready(env)) return reply({status:'unavailable'},503);
-  const id=new URL(req.url).searchParams.get('session_id') || '';
-  if(!/^cs_[A-Za-z0-9_]{16,}$/.test(id)) {
-    return reply({status:'invalid'},400);
-  }
-  const record=await env.INTAKE_DB.prepare(
-    'SELECT status, synced_at FROM intake_orders WHERE stripe_session_id=?'
-  ).bind(id).first();
-  // Never return names, birth information, questions, or payment card details.
-  if(!record) return reply({status:'unconfirmed'});
-  return reply({status:record.synced_at ? 'confirmed' : 'unconfirmed'});
-}
-
-export default {
-  async fetch(req,env) {
-    const path = new URL(req.url).pathname;
-    if(path==='/api/intake-status' && req.method==='GET') {
-      return reply({intake_enabled:ready(env)});
-    }
-    if(path==='/api/order-status' && req.method==='GET') {
-      try{return await getOrderStatus(req,env);}
-      catch{return reply({status:'unavailable'},503);}
-    }
-    if(path==='/api/start-checkout' && req.method==='POST') {
-      try{return await startCheckout(req,env);}
-      catch{return reply({error:'Checkout is temporarily unavailable.'},503);}
-    }
-    if(path==='/api/stripe-webhook' && req.method==='POST') {
-      try{return await handleStripeWebhook(req,env);}
-      catch{return reply({error:'Webhook processing failed; Stripe should retry.'},503);}
-    }
-    if(path.startsWith('/api/')) return reply({error:'Not found.'},404);
-    return env.ASSETS.fetch(req);
-  },
-  async scheduled(event,env,ctx) {
-    if(!env.INTAKE_DB) return;
-    // Abandoned orders are removed 48h after creation; Stripe sessions expire
-    // after 24h. Synced rows keep only IDs/status, not intake answers.
-    const cutoff = new Date(Date.now()-48*60*60*1000).toISOString();
-    ctx.waitUntil(env.INTAKE_DB.prepare(
-      "DELETE FROM intake_orders WHERE status='pending' AND submitted_at < ?"
-    ).bind(cutoff).run());
-  }
-};
-+
-      (obj.amount/100).toFixed(2)+' (charge '+obj.id+')';
-  }
-  const row=index+2;
-  const notes=(prior ? prior+'\\n' : '')+marker+' '+detail;
-  const response=await fetch(
-    'https://sheets.googleapis.com/v4/spreadsheets/'+
-    encodeURIComponent(env.SHEET_ID)+'/values:batchUpdate',{
-      method:'POST',headers:{
-        Authorization:'Bearer '+token,
-        'Content-Type':'application/json'
-      },body:JSON.stringify({valueInputOption:'RAW',data:[
-        {range:"'Order Records'!C"+row+":C"+row,values:[[status]]},
-        {range:"'Order Records'!AE"+row+":AE"+row,values:[[notes]]}
-      ]})
-    });
-  if(!response.ok) throw new Error('Refund Sheets write failed.');
-  return {recorded:true};
-}
-
-async function handleStripeWebhook(req,env) {
-  // Refund webhooks keep working even when new purchases are paused.
-  if(!backendConfigured(env)) return reply({error:'Webhook not configured.'},503);
-  const raw=await req.text();
-  const valid=await verifyStripeSignature(raw,req.headers.get('Stripe-Signature'),
-    env.STRIPE_WEBHOOK_SECRET);
-  if(!valid) return reply({error:'Invalid webhook signature.'},400);
-  let event;
-  try { event=JSON.parse(raw); }
-  catch { return reply({error:'Malformed webhook.'},400); }
-  if(['checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type)) {
-    const session=event.data?.object;
-    const id=session?.metadata?.order_id;
-    if(id && session?.id && session?.client_reference_id===id) {
-      // A signed failure/expiry should not leave unpaid personal answers stored.
-      const failureStatus=event.type==='checkout.session.expired' ? 'expired' : 'failed';
-      await env.INTAKE_DB.prepare(
-        "UPDATE intake_orders SET status=?, payload='{}', email='' " +
-        "WHERE id=? AND stripe_session_id=? AND synced_at IS NULL"
-      ).bind(failureStatus,id,session.id).run();
-    }
-    return reply({received:true});
-  }
-  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) {
-    return reply({received:true});
-  }
-  const session=event.data?.object;
-  if(!session || session.object!=='checkout.session' || session.payment_status!=='paid') {
-    return reply({received:true});
-  }
-  const id=session.metadata?.order_id;
-  const productCode=session.metadata?.product_code;
-  const product=PRODUCTS[productCode];
-  // Verify the pre-tax fixed price. A future legally configured tax charge can
-  // increase amount_total without invalidating an otherwise paid order.
-  const subtotal=session.amount_subtotal ?? session.amount_total;
-  if(!id || !product || session.currency!=='usd' ||
-     subtotal!==product.cents || session.amount_total<subtotal ||
-     session.client_reference_id!==id) {
-    return reply({error:'Session details mismatch.'},400);
-  }
-  const order=await env.INTAKE_DB.prepare('SELECT * FROM intake_orders WHERE id=?').bind(id).first();
-  if(!order || order.stripe_session_id!==session.id || order.product_code!==productCode) {
-    return reply({error:'Paid session not linked to an intake.'},503);
-  }
-  if(order.synced_at) return reply({received:true,already_synced:true});
-  const eventTime=typeof event.created==='number'?new Date(event.created*1000):new Date();
-  const paidAt=eventTime.toISOString();
-  const lockUntil=Math.floor(Date.now()/1000)+120;
-  const lock=await env.INTAKE_DB.prepare(
-    'UPDATE intake_orders SET status=?, paid_at=?, sync_lock_until=? ' +
-    'WHERE id=? AND synced_at IS NULL AND (sync_lock_until IS NULL OR sync_lock_until < ?)'
-  ).bind('paid',paidAt,lockUntil,id,Math.floor(Date.now()/1000)).run();
-  if(!lock.meta || lock.meta.changes!==1) {
-    // Concurrent webhook handler is processing this same session. Retry rather
-    // than acknowledging before the Google Sheets write actually succeeds.
-    return reply({error:'Order sync is processing.'},503);
-  }
-  try {
-    await syncPaidOrderToSheets(env,order,session,paidAt);
-    await env.INTAKE_DB.prepare(
-      "UPDATE intake_orders SET synced_at=?, status='synced', payload='{}', email='', sync_lock_until=NULL WHERE id=?"
-    ).bind(new Date().toISOString(),id).run();
-    return reply({received:true,recorded:true});
-  } catch(err) {
-    await env.INTAKE_DB.prepare('UPDATE intake_orders SET sync_lock_until=NULL WHERE id=?')
-      .bind(id).run();
-    // Return non-2xx so Stripe retries the webhook. No client PII in logs.
-    return reply({error:'Paid order could not be recorded; retry needed.'},503);
-  }
-}
-
-async function getOrderStatus(req,env) {
-  if(!ready(env)) return reply({status:'unavailable'},503);
   const id=new URL(req.url).searchParams.get('session_id') || '';
   if(!/^cs_[A-Za-z0-9_]{16,}$/.test(id)) {
     return reply({status:'invalid'},400);
