@@ -1,3 +1,5 @@
+import { syncStripeRefund } from './refund-sync.js';
+
 /**
  * The Astral Bureau — Cloudflare Worker checkout / paid-intake sync.
  *
@@ -28,11 +30,13 @@ function reply(data, status = 200) {
   });
 }
 
+function backendConfigured(env) {
+  return Boolean(env.INTAKE_DB && env.ASSETS && env.STRIPE_SECRET_KEY &&
+    env.STRIPE_WEBHOOK_SECRET && env.GOOGLE_SERVICE_ACCOUNT_JSON &&
+    env.SHEET_ID && env.PUBLIC_ORIGIN);
+}
 function ready(env) {
-  return env.INTAKE_ENABLED === 'true' &&
-    Boolean(env.INTAKE_DB && env.ASSETS && env.STRIPE_SECRET_KEY &&
-      env.STRIPE_WEBHOOK_SECRET && env.GOOGLE_SERVICE_ACCOUNT_JSON &&
-      env.SHEET_ID && env.PUBLIC_ORIGIN);
+  return env.INTAKE_ENABLED === 'true' && backendConfigured(env);
 }
 
 function checkOrigin(req, env) {
@@ -68,6 +72,7 @@ function validateIntake(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid intake.');
   const product = PRODUCTS[input.product_code];
   if (!product) throw new Error('Unknown reading.');
+  if (input.product_code === 'LIVE-53') throw new Error('Live consultations are coming soon.');
   if (input.acknowledgment !== true || input.adult_confirmed !== true) {
     throw new Error('Please confirm the service terms and adult eligibility.');
   }
@@ -352,7 +357,7 @@ async function syncPaidOrderToSheets(env,order,session,paidAt) {
 }
 
 async function handleStripeWebhook(req,env) {
-  if(!ready(env)) return reply({error:'Not enabled.'},503);
+  if(!backendConfigured(env)) return reply({error:'Webhook not configured.'},503);
   const raw=await req.text();
   const valid=await verifyStripeSignature(raw,req.headers.get('Stripe-Signature'),
     env.STRIPE_WEBHOOK_SECRET);
@@ -360,6 +365,10 @@ async function handleStripeWebhook(req,env) {
   let event;
   try { event=JSON.parse(raw); }
   catch { return reply({error:'Malformed webhook.'},400); }
+  if(['charge.refunded','refund.failed'].includes(event.type)) {
+    const result=await syncStripeRefund(env,event,{googleAccessToken,googleGetValues,PRODUCTS});
+    return reply({received:true,...result});
+  }
   if(['checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type)) {
     const session=event.data?.object;
     const id=session?.metadata?.order_id;
@@ -423,7 +432,7 @@ async function handleStripeWebhook(req,env) {
 }
 
 async function getOrderStatus(req,env) {
-  if(!ready(env)) return reply({status:'unavailable'},503);
+  if(!backendConfigured(env)) return reply({status:'unavailable'},503);
   const id=new URL(req.url).searchParams.get('session_id') || '';
   if(!/^cs_[A-Za-z0-9_]{16,}$/.test(id)) {
     return reply({status:'invalid'},400);
