@@ -80,6 +80,7 @@ try:
                     if route.endswith("five-card"):
                         assert "Five-Card Reading" in page.locator("#intake-order-heading").inner_text()
                         assert "$22" in page.locator("#service-price").inner_text()
+                        assert "Within 1 week of complete intake and payment" in page.locator("#service-delivery").inner_text()
                         assert page.locator("#card-fields").is_visible()
                         assert not page.locator("#outlook-fields").is_visible()
                         assert not page.locator("#additional-questions").is_visible()
@@ -87,10 +88,11 @@ try:
                         assert "$28" in page.locator("#service-price").inner_text()
                         assert page.locator("#outlook-fields").is_visible()
                         assert not page.locator("#card-fields").is_visible()
-                        assert "5 business days after complete intake" in page.locator("#service-delivery").inner_text()
+                        assert "Within 1 week of complete intake and payment" in page.locator("#service-delivery").inner_text()
                     if route.endswith("written"):
                         assert "$35" in page.locator("#service-price").inner_text()
                         assert page.locator("#additional-questions").is_visible()
+                        assert "Within 1 week of complete intake and payment" in page.locator("#service-delivery").inner_text()
                     if route.endswith("live"):
                         assert "$53" in page.locator("#service-price").inner_text()
                         assert page.locator("#live-fields").is_visible()
