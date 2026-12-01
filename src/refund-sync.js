@@ -17,7 +17,7 @@ export async function syncStripeRefund(env, event, {googleAccessToken,googleGetV
     throw new Error('Unexpected refund event.');
   }
   const paymentIntent=obj.payment_intent;
-  if(typeof paymentIntent!=='string' || !/^pi_[A-Za-z0-9]+$/.test(paymentIntent)) {
+  if(typeof paymentIntent!=='string' || !/^pi_[A-Za-z0-9_]+$/.test(paymentIntent)) {
     return {ignored:true};
   }
   const token=await googleAccessToken(env);
