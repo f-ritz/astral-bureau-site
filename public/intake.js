@@ -14,10 +14,10 @@
       kind: "Cartomancy",
       price: "$22 USD",
       format: "Five-card interpretation",
-      delivery: "Details confirmed before checkout",
+      delivery: "5 business days after complete intake",
       lede: "Bring one focused question. No birth information is needed for this reading.",
       cardHelp: "Ask one focused question. This service covers one question with five cards.",
-      fulfillment: "Delivery arrangements will be confirmed before checkout becomes available.",
+      fulfillment: "Written Five-Card Readings are emailed within five business days after complete intake and verified payment.",
       label: "FIVE-CARD READING / 01",
       formCode: "FORM 001 / FIVE-CARD READING"
     },
