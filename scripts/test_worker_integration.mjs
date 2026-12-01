@@ -10,6 +10,8 @@ const webhookSecret='whsec_LOCAL_ONLY_FAKE';
 const rows=new Map();
 const writes=[];
 const sessions=[];
+let refundNote='Website intake — verified Stripe checkout';
+let refundStatus='Paid';
 const replies=(json,status=200)=>new Response(JSON.stringify(json),{
   status,headers:{'Content-Type':'application/json'}
 });
@@ -101,10 +103,24 @@ globalThis.fetch=async (url,opts={})=>{
   }
   if(target==='https://oauth2.googleapis.com/token')return replies({access_token:'fake-token'});
   if(target.includes('sheets.googleapis.com') && target.includes('values:batchUpdate')) {
-    writes.push(JSON.parse(opts.body));
+    const write=JSON.parse(opts.body);
+    writes.push(write);
+    for(const item of write.data) {
+      if(item.range==="'Order Records'!C3:C3") refundStatus=item.values[0][0];
+      if(item.range==="'Order Records'!AE3:AE3") refundNote=item.values[0][0];
+    }
     return replies({totalUpdatedRows:2});
   }
   if(target.includes('sheets.googleapis.com') && target.includes('/values/')) {
+    if(decodeURIComponent(target).includes("'Order Records'!A2:AE101")) {
+      const record=Array(31).fill('');
+      record[0]='ORDER-RECONCILED';
+      record[2]=refundStatus;
+      record[4]='CARDS-22';
+      record[28]='pi_test_123';
+      record[30]=refundNote;
+      return replies({values:[['DEMO-ORDER'],record]});
+    }
     return replies({values:[['DEMO-ORDER']]});
   }
   throw new Error('Unexpected network request '+target);
@@ -126,7 +142,7 @@ const sign=raw=>{
   return 't='+ts+',v1='+digest;
 };
 const hook=async (type,session,valid=true)=>{
-  const raw=JSON.stringify({id:'evt_test',created:Math.floor(Date.now()/1000),
+  const raw=JSON.stringify({id:'evt_'+type.replace(/[^a-z]/g,'')+'12345',created:Math.floor(Date.now()/1000),
     type,data:{object:session}});
   return worker.fetch(new Request(origin+'/api/stripe-webhook',{
     method:'POST',
@@ -139,7 +155,17 @@ try {
   const init=await worker.fetch(makeIntake(),env);
   assert.equal(init.status,200);
   assert.equal(writes.length,0,'No intake records before payment');
+
   assert.equal(sessions.length,1);
+  const liveAttempt=await worker.fetch(new Request(origin+'/api/start-checkout',{
+    method:'POST',
+    headers:{Origin:origin,'Content-Type':'application/json','Sec-Fetch-Site':'same-origin'},
+    body:JSON.stringify({product_code:'LIVE-53',email:'test@example.invalid',
+      question_one:'test',time_zone:'America/Chicago',acknowledgment:true,adult_confirmed:true})
+  }),env);
+  assert.equal(liveAttempt.status,400);
+  assert.match((await liveAttempt.json()).error,/coming soon/i);
+  assert.equal(sessions.length,1,'Live sessions cannot create Stripe checkouts');
   const sessionId=sessions[0].session.id;
   const orderId=sessions[0].form.get('metadata[order_id]');
   assert.ok(rows.get(orderId));
@@ -165,6 +191,21 @@ try {
     '/api/order-status?session_id='+encodeURIComponent(sessionId)),env);
   assert.equal((await check.json()).status,'confirmed');
 
+  const refundedCharge={object:'charge',id:'ch_test_123',payment_intent:'pi_test_123',
+    amount:2200,amount_refunded:2200,currency:'usd',refunded:true};
+  const badRefund=await hook('charge.refunded',refundedCharge,false);
+  assert.equal(badRefund.status,400);
+  const refunded=await hook('charge.refunded',refundedCharge);
+  assert.equal(refunded.status,200);
+  assert.equal((await refunded.json()).recorded,true);
+  assert.equal(refundStatus,'Refunded');
+  assert.match(refundNote,/Refunded \$22\.00 of \$22\.00/);
+  const refundWrites=writes.length;
+  const replay=await hook('charge.refunded',refundedCharge);
+  assert.equal(replay.status,200);
+  assert.equal(writes.length,refundWrites,'Replayed refund must not duplicate notes');
+  assert.equal(rows.get(orderId).payload,'{}','Refund must not restore D1 intake PII');
+
   await worker.fetch(makeIntake(),env);
   const second=sessions[1];
   const failedId=second.form.get('metadata[order_id]');
@@ -173,8 +214,8 @@ try {
   const failRes=await hook('checkout.session.async_payment_failed',failed);
   assert.equal(failRes.status,200);
   assert.equal(rows.get(failedId).payload,'{}');
-  assert.equal(writes.length,1,'Failed payment must not enter Sheets');
-  console.log('PASS: server fixed price, signed paid webhook, exactly-once Sheets write, and failed-payment privacy');
+  assert.equal(writes.length,2,'Failed payment must not enter Sheets');
+  console.log('PASS: server fixed price, no live checkout, signed payment and refund, idempotent Sheets sync, and failed-payment privacy');
 } finally {
   globalThis.fetch=oldFetch;
 }
