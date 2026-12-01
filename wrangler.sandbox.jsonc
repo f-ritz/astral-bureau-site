@@ -17,7 +17,7 @@
     }
   ],
   "vars": {
-    "INTAKE_ENABLED": "true",
+    "INTAKE_ENABLED": "false",
     "PUBLIC_ORIGIN": "https://astral-bureau-sandbox.wolfram8100.workers.dev",
     "SHEET_ID": "1_zaCCwjYoFX_bCvO7Tw7iipkrygwP0F2jykl_un2KaI"
   }
