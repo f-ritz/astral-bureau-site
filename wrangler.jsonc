@@ -16,7 +16,7 @@
   ],
   "triggers": {"crons": ["0 * * * *"]},
   "vars": {
-    "INTAKE_ENABLED": "false",
+    "INTAKE_ENABLED": "true",
     "PUBLIC_ORIGIN": "https://astralbureau.com",
     "SHEET_ID": "1_zaCCwjYoFX_bCvO7Tw7iipkrygwP0F2jykl_un2KaI"
   }
