@@ -11,7 +11,7 @@ home = (root / "index.html").read_text(encoding="utf-8")
 assert 'mailto:privacy@astralbureau.com' in privacy, "Privacy email missing"
 assert '12 months after the service is completed' in privacy, "12-month retention policy missing"
 assert 'after 48 hours from submission' in privacy, "48-hour abandoned intake policy missing"
-assert 'Automated 12-month deletion is not yet active' in privacy
+assert 'We manage deletion of substantive reading information manually' in privacy
 assert 'full refund at any time before the completed reading has been delivered' in refunds
 assert 'even if preparation has already begun' in refunds
 assert 'full refund before the scheduled session begins' in refunds
