@@ -23,14 +23,14 @@ Last reviewed: November 30, 2026. Source of truth for code configuration: `wrang
 - **Pending determination:** Applicable tax registration and taxability of each personalized service.
 
 ## Retention
-- **Code written, not confirmed operational:** `scripts/retention-cleanup.gs` purges substantive reading data after 12 calendar months from actual delivery and only deletes PDFs within a configured private folder.
-- **Not verified:** Owner installation, dedicated report folder, authorized Google Drive API, script properties, dry run, synthetic purge and daily trigger. Do not claim automatic 12-month deletion is working.
-- **Not covered by the script:** copies in Gmail Sent, local storage, backups and other folders.
+- **Adopted operating procedure:** remove substantive client reading details manually after successful delivery when no longer needed for immediate corrections, with 12 months after completion as the ordinary maximum. Include the register, PDF reports and any sent attachments or local copies controlled by the Bureau; keep essential financial records separately.
+- **Optional future enhancement, not a launch prerequisite under the current manual policy:** `scripts/retention-cleanup.gs` is written but not installed/verified and is not running. Never claim that automatic 12-month deletion is active. If automation is adopted, separately configure the private reports folder and verify its scope.
+- **Manual closeout check:** record actual delivery time, handle unresolved refund/correction requests, then delete birth data, client questions and associated reading files from private Sheets, Drive and sent email/local copies when appropriate; retain minimal order/payment references for accounting. Provider logs and legally preserved records may remain subject to their own schedules.
 - **Configured in source only:** separate hourly Cloudflare D1 purge for abandoned pending orders after 48 hours, subject to a real deployment check.
 
 ## Explicit gates before accepting paid orders
 1. Resolve local licensing, DBA and seller disclosure requirements, and confirm tax treatment.
-2. Implement and verify reading-data retention across actual storage locations, or adopt a documented legally appropriate alternative.
+2. Carry out the documented manual post-delivery deletion process across actual storage locations; automated cleanup may be added later.
 3. Verify live Stripe secrets/webhook, D1 database, and Google Sheets credentials on the deployed Worker without exposing secrets.
 4. Perform an authorized controlled checkout test including failed/duplicate events, refunds, delivery and support.
 5. Get explicit approval to switch `INTAKE_ENABLED=true`; independently decide later whether to enable search indexing.
