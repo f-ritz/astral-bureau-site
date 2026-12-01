@@ -13,10 +13,12 @@ assert '12 months after the service is completed' in privacy, "12-month retentio
 assert 'after 48 hours from submission' in privacy, "48-hour abandoned intake policy missing"
 assert 'Personal reading records, including birth details, questions, and reports, are retained for no more than' in privacy
 assert 'Cloudflare D1' not in privacy and 'Google Sheets' not in privacy
-assert 'full refund at any time before the completed reading has been delivered' in refunds
+assert 'full refund at any time before delivery' in refunds
 assert 'even if preparation has already begun' in refunds
 assert 'full refund before the scheduled session begins' in refunds
 assert 'rights or remedies that cannot legally be excluded' in refunds
+assert 'Duplicate charges and orders we cannot fulfill will be refunded.' in refunds
+assert '$53' not in refunds
 for name, content in [("home", home),("intake", intake),("service", service)]:
     assert '/refunds.html' in content, f"{name}: refund policy is not linked"
 assert 'href="/refunds.html"' in intake
