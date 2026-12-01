@@ -14,12 +14,12 @@
       if(response.ok) {
         const data=await response.json();
         if(data?.status==='confirmed') {
-          target.textContent='Your order is confirmed. We'll send your reading to the email address you provided.';
+          target.textContent="Your order is confirmed. We will send your reading to the email address you provided.";
           return;
         }
       }
     } catch (_) { /* Network interruptions are not proof of a failed payment. */ }
-    target.textContent='We're still confirming your order. Please keep your receipt and contact contactus@astralbureau.com if you need help.';
+    target.textContent="We are still confirming your order. Please keep your receipt and contact contactus@astralbureau.com if you need help.";
     if(attempts<10) window.setTimeout(check,3000);
   }
   check();
