@@ -14,12 +14,12 @@
       if(response.ok) {
         const data=await response.json();
         if(data?.status==='confirmed') {
-          target.textContent='Payment confirmed and your intake has been securely recorded. Please keep your Stripe receipt for reference.';
+          target.textContent="Your order is confirmed. We will send your reading to the email address you provided.";
           return;
         }
       }
     } catch (_) { /* Network interruptions are not proof of a failed payment. */ }
-    target.textContent='Payment verification is still pending. Keep your Stripe receipt. If your order is not acknowledged, contact the Bureau using the published contact channel.';
+    target.textContent="We are still confirming your order. Please keep your receipt and contact contactus@astralbureau.com if you need help.";
     if(attempts<10) window.setTimeout(check,3000);
   }
   check();
