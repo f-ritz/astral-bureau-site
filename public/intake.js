@@ -136,7 +136,7 @@
   async function checkStatus() {
     try {
       const response = await fetch("/api/intake-status", {method:"GET", headers:{"Accept":"application/json"}, cache:"no-store"});
-      if (!response.ok) return;
+      if (!response.ok) throw new Error("Unavailable");
       const config = await response.json();
       if (!liveComingSoon && config && config.intake_enabled === true) {
         enabled = true;
@@ -150,9 +150,17 @@
         setText("intake-notice-details", "We securely hold the intake while you complete payment. Google Sheets is updated only after Stripe verifies a successful charge.");
         help.textContent = "Next: Stripe Checkout. If you don't complete payment, nothing is added to the order register.";
         notice.classList.add("intake-notice-active");
+      } else if (!liveComingSoon) {
+        setText("intake-notice-title", "Checkout temporarily unavailable");
+        setText("intake-notice-details", "The secure payment connection is unavailable. Your answers have not been submitted. Please try again later.");
+        help.textContent = "Checkout is temporarily unavailable; no payment has been taken.";
       }
     } catch (_) {
-      // No configured backend. Form remains disabled.
+      if (!liveComingSoon) {
+        setText("intake-notice-title", "Checkout temporarily unavailable");
+        setText("intake-notice-details", "We cannot reach the payment service. Your answers have not been submitted.");
+        help.textContent = "Checkout is temporarily unavailable; no payment has been taken.";
+      }
     }
   }
 
