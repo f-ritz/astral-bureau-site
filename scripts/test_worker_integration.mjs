@@ -200,6 +200,8 @@ try {
   assert.equal((await refunded.json()).recorded,true);
   assert.equal(refundStatus,'Refunded');
   assert.match(refundNote,/Refunded \$22\.00 of \$22\.00/);
+  assert.ok(writes.at(-1).data.some(x=>x.range==="'Order Records'!P3:P3" &&
+    x.values[0][0]==='Refunded'),'Full refund closes an undelivered order');
   const refundWrites=writes.length;
   const replay=await hook('charge.refunded',refundedCharge);
   assert.equal(replay.status,200);
