@@ -47,14 +47,20 @@ export async function syncStripeRefund(env, event, {googleAccessToken,googleGetV
 
   const rowNumber=i+2;
   const newNotes=[prior,marker+' '+detail].filter(Boolean).join('\n');
+  const updates=[
+    {range:"'Order Records'!C"+rowNumber+":C"+rowNumber,values:[[status]]},
+    {range:"'Order Records'!AE"+rowNumber+":AE"+rowNumber,values:[[newNotes]]}
+  ];
+  // Close refunded undelivered readings in the work queue, but preserve
+  // the fact that an already delivered reading was actually delivered.
+  if(status==='Refunded' && !['Delivered','Cancelled','Refunded'].includes(order[15])) {
+    updates.push({range:"'Order Records'!P"+rowNumber+":P"+rowNumber,values:[['Refunded']]});
+  }
   const response=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+
     encodeURIComponent(env.SHEET_ID)+'/values:batchUpdate',{
       method:'POST',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({valueInputOption:'RAW',data:[
-        {range:"'Order Records'!C"+rowNumber+":C"+rowNumber,values:[[status]]},
-        {range:"'Order Records'!AE"+rowNumber+":AE"+rowNumber,values:[[newNotes]]}
-      ]})
+      body:JSON.stringify({valueInputOption:'RAW',data:updates})
     });
   if(!response.ok) throw new Error('Stripe refund could not be written to Sheets.');
   return {recorded:true};
