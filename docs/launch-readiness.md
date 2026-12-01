@@ -9,7 +9,7 @@ Last reviewed: November 30, 2026. Source of truth for code configuration: `wrang
 - **Reported in prior setup, not reverified by an email delivery test this review:** support and privacy mailboxes receive incoming messages. Verify report delivery email before the site accepts orders.
 
 ## Technical
-- **Confirmed in source:** `INTAKE_ENABLED="false"` in `wrangler.jsonc`; customer intake controls disabled, payment confirmation required before transfer to Google Sheets in staged backend.
+- **Confirmed in source:** `INTAKE_ENABLED="true"` in `wrangler.jsonc` as of December 1, 2026 at the owner’s direction; written intake unlocks only when deployed backend bindings and secrets are present. Signed payment confirmation remains mandatory for Sheets sync. The $53 live consultation stays disabled.
 - **Operator-reported, runtime unverified:** D1 initialized; Sheets service credentials configured; live Stripe account/webhook configured. GitHub source cannot prove that deployed secrets and the integration work.
 - **Unverified:** end-to-end authorized checkout, rejected payment, webhook retries, duplicate prevention, order insertions, refund reconciliation and seven-day delivery calculation.
 - **Unverified:** production Cloudflare secrets, WAF/rate limits, and deployed behavior.
@@ -35,4 +35,4 @@ Last reviewed: November 30, 2026. Source of truth for code configuration: `wrang
 4. Perform an authorized controlled checkout test including failed/duplicate events, refunds, delivery and support.
 5. Get explicit approval to switch `INTAKE_ENABLED=true`; independently decide later whether to enable search indexing.
 
-Adding a business-information page or this document **does not enable checkout**.
+The owner expressly requested written-reading checkout activation on December 1, 2026. Cloudflare production secrets and end-to-end order processing were not independently verified through accessible tools. Reverting `INTAKE_ENABLED=false` pauses checkout.
