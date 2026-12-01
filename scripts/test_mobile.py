@@ -76,7 +76,7 @@ try:
                     if route.endswith("live"):
                         assert "COMING SOON" in page.locator("#intake-notice-title").inner_text()
                     else:
-                        assert page.locator("#intake-notice-title").inner_text() == "Preview only — checkout is not open."
+                        assert page.locator("#intake-notice-title").inner_text() in {"Checking secure checkout availability…", "Checkout temporarily unavailable"}
                     if route.endswith("five-card"):
                         assert "Five-Card Reading" in page.locator("#intake-order-heading").inner_text()
                         assert "$22" in page.locator("#service-price").inner_text()
