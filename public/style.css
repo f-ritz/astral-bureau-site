@@ -38,3 +38,8 @@ a.service-card:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
 a.service-card:hover .service-cta,
 a.service-card:focus-visible .service-cta{color:#f0d9af}
 a.service-card .service-cta{cursor:inherit}
+
+/* Upcoming live sessions are advertised, never offered for checkout. */
+.service-card-coming-soon{opacity:.84}
+.service-card-coming-soon:hover{background:transparent;border-color:var(--line)}
+.service-card-coming-soon .service-cta-soon{color:var(--gold);font-size:11px;letter-spacing:.12em;font-weight:650;margin-top:16px;line-height:1.55}
