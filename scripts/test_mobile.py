@@ -61,9 +61,10 @@ try:
                         "/intake.html?service=five-card",
                         "/intake.html?service=outlook",
                         "/intake.html?service=written",
-                        "/intake.html?service=live",
+                        None,  # The coming-soon live service is intentionally not a link.
                     ]
                     assert [cards.nth(i).get_attribute("href") for i in range(4)] == expected
+                    assert "COMING SOON" in cards.nth(3).inner_text()
                     assert page.locator(".service-card a").count() == 0, "avoid nested clickable links"
                 if route.startswith("/intake.html?"):
                     assert page.locator('label[for="client-name"]').count() == 1
@@ -72,7 +73,10 @@ try:
                     assert page.locator("form").count() == 1
                     assert page.locator(".intake-submit button").is_disabled()
                     assert page.locator('input[id="adult-confirmation"]').count() == 1
-                    assert page.locator("#intake-notice-title").inner_text() == "Preview only — checkout is not open."
+                    if route.endswith("live"):
+                        assert "COMING SOON" in page.locator("#intake-notice-title").inner_text()
+                    else:
+                        assert page.locator("#intake-notice-title").inner_text() == "Preview only — checkout is not open."
                     if route.endswith("five-card"):
                         assert "Five-Card Reading" in page.locator("#intake-order-heading").inner_text()
                         assert "$22" in page.locator("#service-price").inner_text()
