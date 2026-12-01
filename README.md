@@ -4,7 +4,7 @@ Public site: https://astralbureau.com
 Deployment: Cloudflare Workers Static Assets connected to GitHub, branch `main`.
 
 ## Layout
-- `public/` — **the only public asset directory**. Contains HTML, CSS, and Worker asset headers. All four service-specific intake pages are previewable.
+- `public/` — **the only public asset directory**. Contains HTML, CSS, and Worker asset headers. All four service-specific intake pages are previewable. `/business.html` discloses the sole-proprietor trade-name structure and business contacts without exposing a private address.
 - `wrangler.jsonc` — Worker entry point, static-assets binding, and an explicit `INTAKE_ENABLED=false` kill switch.
 - `scripts/check_site.py` — validates required pages, internal links, noindex, and separation of public/private files.
 - `.github/workflows/validate-site.yml` — runs checks on pull requests and main pushes.
@@ -35,3 +35,7 @@ See Cloudflare Workers documentation:
 - https://developers.cloudflare.com/workers/static-assets/
 - https://developers.cloudflare.com/workers/static-assets/headers/
 - https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/
+
+## Launch readiness
+
+See [`docs/launch-readiness.md`](docs/launch-readiness.md) for confirmed versus reported configuration, remaining legal/retention requirements, and explicit go-live gates. `INTAKE_ENABLED=false` remains the checkout kill switch.
