@@ -58,7 +58,7 @@
       delivery: "Time coordinated after payment",
       lede: "Share the topic you want to discuss and your time zone so we can arrange your session.",
       cardHelp: "Tell us the main topic or question you'd like to explore during the live conversation.",
-      fulfillment: "We will coordinate the live session after payment; availability details will be confirmed before booking opens.",
+      fulfillment: "Live consultations are coming soon.",
       label: "LIVE CONSULTATION / 04",
       formCode: "FORM 004 / LIVE CONSULTATION"
     }
@@ -128,7 +128,7 @@
     setText("intake-notice-title", "COMING SOON — live consultations");
     setText("intake-notice-details", "Live sessions are not bookable or payable yet. Please choose one of the available written readings.");
     setText("service-delivery", "Booking not yet available");
-    setText("fulfillment-step", "Live consultations will open after scheduling and video arrangements are configured.");
+    setText("fulfillment-step", "Live consultations are coming soon.");
     setText("checkout-help", "Live consultations are coming soon. This form does not accept bookings or payments.");
     submit.textContent = "Coming soon — bookings closed";
   }
@@ -146,20 +146,20 @@
         submit.disabled = false;
         submit.removeAttribute("aria-disabled");
         submit.firstChild.textContent = "Continue to secure checkout ";
-        setText("intake-notice-title", "Secure intake and checkout");
-        setText("intake-notice-details", "We securely hold the intake while you complete payment. Google Sheets is updated only after Stripe verifies a successful charge.");
-        help.textContent = "Next: Stripe Checkout. If you don't complete payment, nothing is added to the order register.";
+        setText("intake-notice-title", "Your reading request");
+        setText("intake-notice-details", "Complete your details to continue to secure payment.");
+        help.textContent = "Next: Secure payment through Stripe.";
         notice.classList.add("intake-notice-active");
       } else if (!liveComingSoon) {
-        setText("intake-notice-title", "Checkout temporarily unavailable");
-        setText("intake-notice-details", "The secure payment connection is unavailable. Your answers have not been submitted. Please try again later.");
-        help.textContent = "Checkout is temporarily unavailable; no payment has been taken.";
+        setText("intake-notice-title", "Ordering is temporarily unavailable");
+        setText("intake-notice-details", "We're unable to accept orders right now. Please try again later.");
+        help.textContent = "No payment has been taken. Please try again later.";
       }
     } catch (_) {
       if (!liveComingSoon) {
-        setText("intake-notice-title", "Checkout temporarily unavailable");
-        setText("intake-notice-details", "We cannot reach the payment service. Your answers have not been submitted.");
-        help.textContent = "Checkout is temporarily unavailable; no payment has been taken.";
+        setText("intake-notice-title", "Ordering is temporarily unavailable");
+        setText("intake-notice-details", "We're unable to accept orders right now. Please try again later.");
+        help.textContent = "No payment has been taken. Please try again later.";
       }
     }
   }
