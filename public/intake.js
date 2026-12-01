@@ -121,12 +121,24 @@
   const notice = el("preview-notice");
   let enabled = false;
 
+  // Live consultations require separate scheduling/fulfillment setup.
+  // A direct URL to ?service=live must never unlock payment controls.
+  const liveComingSoon = key === "live";
+  if (liveComingSoon) {
+    setText("intake-notice-title", "COMING SOON — live consultations");
+    setText("intake-notice-details", "Live sessions are not bookable or payable yet. Please choose one of the available written readings.");
+    setText("service-delivery", "Booking not yet available");
+    setText("fulfillment-step", "Live consultations will open after scheduling and video arrangements are configured.");
+    setText("checkout-help", "Live consultations are coming soon. This form does not accept bookings or payments.");
+    submit.textContent = "Coming soon — bookings closed";
+  }
+
   async function checkStatus() {
     try {
       const response = await fetch("/api/intake-status", {method:"GET", headers:{"Accept":"application/json"}, cache:"no-store"});
       if (!response.ok) return;
       const config = await response.json();
-      if (config && config.intake_enabled === true) {
+      if (!liveComingSoon && config && config.intake_enabled === true) {
         enabled = true;
         for (const [id, show] of Object.entries(groups)) {
           el(id).disabled = !show;
