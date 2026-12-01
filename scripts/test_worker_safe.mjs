@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const config=JSON.parse(readFileSync(join(fileURLToPath(new URL('..',import.meta.url)),'wrangler.jsonc'),'utf8'));
 assert.deepEqual(config.triggers.crons,['0 * * * *']);
-assert.equal(config.vars.INTAKE_ENABLED,'false');
+assert.equal(config.vars.INTAKE_ENABLED,'true');
 assert.equal(config.d1_databases?.length,1);
 assert.equal(config.d1_databases[0].binding,'INTAKE_DB');
 assert.equal(config.d1_databases[0].database_name,'astral-bureau-intake');
