@@ -78,9 +78,9 @@
   for (const [slug, code, name, price, description, format] of premium) {
     offerings[slug] = {
       code, name, price, description, format, comingSoon: true,
-      kind: "Detailed written analysis", delivery: "Not yet available",
+      kind: "Detailed written analysis", delivery: "Estimated 2 weeks after complete intake and payment (ordering not yet open)",
       lede: "This service is coming soon. Ordering is not yet open.",
-      fulfillment: "Details will be provided when bookings open.",
+      fulfillment: "Estimated written-report delivery: 2 weeks after complete intake and payment. Orders are not yet open.",
       label: name.toUpperCase(), formCode: "UPCOMING / " + name.toUpperCase()
     };
   }
@@ -148,7 +148,7 @@
   if (comingSoon) {
     setText("intake-notice-title", "COMING SOON");
     setText("intake-notice-details", "This service is not available to order yet.");
-    setText("service-delivery", "Not yet available");
+    setText("service-delivery", key === "live" ? "Booking not yet available" : service.delivery);
     setText("checkout-help", "Orders and payments are not being accepted for this service.");
     submit.textContent = "Coming soon — ordering closed";
   }
