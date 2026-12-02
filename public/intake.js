@@ -78,9 +78,10 @@
   for (const [slug, code, name, price, description, format] of premium) {
     offerings[slug] = {
       code, name, price, description, format, comingSoon: true,
-      kind: "Detailed written analysis", delivery: "Estimated 2 weeks after complete intake and payment (ordering not yet open)",
+      kind: "Detailed written analysis",
+      delivery: code.startsWith("ELECTIONAL-") ? "Estimated 3 weeks after complete intake and payment (ordering not yet open)" : "Estimated 2 weeks after complete intake and payment (ordering not yet open)",
       lede: "This service is coming soon. Ordering is not yet open.",
-      fulfillment: "Estimated written-report delivery: 2 weeks after complete intake and payment. Orders are not yet open.",
+      fulfillment: code.startsWith("ELECTIONAL-") ? "Estimated delivery: 3 weeks after complete intake and payment. Orders are not yet open." : "Estimated written-report delivery: 2 weeks after complete intake and payment. Orders are not yet open.",
       label: name.toUpperCase(), formCode: "UPCOMING / " + name.toUpperCase()
     };
   }

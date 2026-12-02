@@ -71,7 +71,7 @@ try:
                     expected_premium_prices = ["$125", "$188", "$280", "$440", "$791", "$1,340", "$2,240"]
                     for idx, price in enumerate(expected_premium_prices, start=4):
                         assert price in cards.nth(idx).inner_text()
-                        assert "EST. DELIVERY · 2 WEEKS" in cards.nth(idx).inner_text()
+                        assert f"EST. DELIVERY · {3 if idx >= 9 else 2} WEEKS" in cards.nth(idx).inner_text()
                         assert "COMING SOON" in cards.nth(idx).inner_text()
                         assert cards.nth(idx).get_attribute("href") is None
                     assert page.locator(".service-card a").count() == 0, "avoid nested clickable links"
