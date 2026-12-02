@@ -64,6 +64,28 @@
     }
   };
 
+  // Product details and fixed prices are staged for future intake pages.
+  // No premium intake is offered until a corresponding server-side launch.
+  const premium = [
+    ["single-system-report", "REPORT-125", "Single-System Report", "$125 USD", "One chosen system: Western astrology, Chinese astrology, or numerology.", "Written report"],
+    ["single-system-synastry", "SYNASTRY-188", "Single-System Synastry Report", "$188 USD", "Compatibility analysis using one chosen system: Western astrology, Chinese astrology, or numerology.", "Relationship report"],
+    ["comprehensive-report", "REPORT-280", "Comprehensive Written Report", "$280 USD", "A full personal analysis combining Western astrology, Chinese astrology, and numerology, with up to three questions.", "Three-system report"],
+    ["comprehensive-synastry", "SYNASTRY-440", "Comprehensive Synastry Report", "$440 USD", "Comprehensive compatibility analysis combining Western astrology, Chinese astrology, and numerology.", "Three-system relationship report"],
+    ["report-consultation", "REPORT-CALL-791", "Comprehensive Report + Consultation", "$791 USD", "A full three-system written report and a 30-minute private consultation.", "Written report + 30-minute call"],
+    ["electional-one-year", "ELECTIONAL-1340", "One-Year Electional Astrology", "$1,340 USD", "Individualized electional planning within a one-year horizon.", "Electional report"],
+    ["electional-extended", "ELECTIONAL-2240", "Extended Electional Astrology", "$2,240 USD", "Long-range electional planning across five or ten years.", "Electional report"]
+  ];
+  for (const [slug, code, name, price, description, format] of premium) {
+    offerings[slug] = {
+      code, name, price, description, format, comingSoon: true,
+      kind: "Detailed written analysis", delivery: "Not yet available",
+      lede: "This service is coming soon. Ordering is not yet open.",
+      fulfillment: "Details will be provided when bookings open.",
+      label: name.toUpperCase(), formCode: "UPCOMING / " + name.toUpperCase()
+    };
+  }
+  offerings.live.comingSoon = true;
+
   const params = new URLSearchParams(window.location.search);
   const key = Object.prototype.hasOwnProperty.call(offerings, params.get("service"))
     ? params.get("service")
@@ -87,17 +109,18 @@
   document.title = service.name + " Intake | The Astral Bureau";
 
   const isOutlook = key === "outlook";
-  const isCard = !isOutlook;
+  const isCard = key === "five-card" || key === "written" || key === "live";
   const isWritten = key === "written";
   const isLive = key === "live";
+  const comingSoon = service.comingSoon === true;
 
   const groups = {
-    "contact-fields": true,
-    "outlook-fields": isOutlook,
-    "outlook-context-fields": isOutlook,
-    "card-fields": isCard,
-    "live-fields": isLive,
-    "agreement-fields": true
+    "contact-fields": !comingSoon,
+    "outlook-fields": isOutlook && !comingSoon,
+    "outlook-context-fields": isOutlook && !comingSoon,
+    "card-fields": isCard && !comingSoon,
+    "live-fields": isLive && !comingSoon,
+    "agreement-fields": !comingSoon
   };
 
   for (const [id, show] of Object.entries(groups)) {
@@ -121,16 +144,13 @@
   const notice = el("preview-notice");
   let enabled = false;
 
-  // Live consultations require separate scheduling/fulfillment setup.
-  // A direct URL to ?service=live must never unlock payment controls.
-  const liveComingSoon = key === "live";
-  if (liveComingSoon) {
-    setText("intake-notice-title", "COMING SOON — live consultations");
-    setText("intake-notice-details", "Live sessions are not bookable or payable yet. Please choose one of the available written readings.");
-    setText("service-delivery", "Booking not yet available");
-    setText("fulfillment-step", "Live consultations are coming soon.");
-    setText("checkout-help", "Live consultations are coming soon. This form does not accept bookings or payments.");
-    submit.textContent = "Coming soon — bookings closed";
+  // Coming Soon stays blocked regardless of the site's general checkout status.
+  if (comingSoon) {
+    setText("intake-notice-title", "COMING SOON");
+    setText("intake-notice-details", "This service is not available to order yet.");
+    setText("service-delivery", "Not yet available");
+    setText("checkout-help", "Orders and payments are not being accepted for this service.");
+    submit.textContent = "Coming soon — ordering closed";
   }
 
   async function checkStatus() {
@@ -138,7 +158,7 @@
       const response = await fetch("/api/intake-status", {method:"GET", headers:{"Accept":"application/json"}, cache:"no-store"});
       if (!response.ok) throw new Error("Unavailable");
       const config = await response.json();
-      if (!liveComingSoon && config && config.intake_enabled === true) {
+      if (!comingSoon && config && config.intake_enabled === true) {
         enabled = true;
         for (const [id, show] of Object.entries(groups)) {
           el(id).disabled = !show;
@@ -150,13 +170,13 @@
         setText("intake-notice-details", "Complete your details to continue to secure payment.");
         help.textContent = "Next: Secure payment through Stripe.";
         notice.classList.add("intake-notice-active");
-      } else if (!liveComingSoon) {
+      } else if (!comingSoon) {
         setText("intake-notice-title", "Ordering is temporarily unavailable");
         setText("intake-notice-details", "We're unable to accept orders right now. Please try again later.");
         help.textContent = "No payment has been taken. Please try again later.";
       }
     } catch (_) {
-      if (!liveComingSoon) {
+      if (!comingSoon) {
         setText("intake-notice-title", "Ordering is temporarily unavailable");
         setText("intake-notice-details", "We're unable to accept orders right now. Please try again later.");
         help.textContent = "No payment has been taken. Please try again later.";
@@ -168,7 +188,7 @@
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!enabled || submit.disabled) return;
+    if (comingSoon || !enabled || submit.disabled) return;
     if (!form.reportValidity()) return;
     const birthDate = val("birth-date");
     if (isOutlook && birthDate && birthDate > el("birth-date").max) {
