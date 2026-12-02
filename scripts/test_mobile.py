@@ -66,12 +66,17 @@ try:
                     ]
                     assert [cards.nth(i).get_attribute("href") for i in range(4)] == expected
                     assert "COMING SOON" in cards.nth(3).inner_text()
+                    for idx in range(3):
+                        assert "EST. DELIVERY · 1 WEEK" in cards.nth(idx).inner_text()
                     expected_premium_prices = ["$125", "$188", "$280", "$440", "$791", "$1,340", "$2,240"]
                     for idx, price in enumerate(expected_premium_prices, start=4):
                         assert price in cards.nth(idx).inner_text()
+                        assert "EST. DELIVERY · 2 WEEKS" in cards.nth(idx).inner_text()
                         assert "COMING SOON" in cards.nth(idx).inner_text()
                         assert cards.nth(idx).get_attribute("href") is None
                     assert page.locator(".service-card a").count() == 0, "avoid nested clickable links"
+                    faq = page.locator(".faq-items details").filter(has=page.locator("summary", has_text="How do I book or pay?"))
+                    assert "Each product lists its estimated delivery time." in faq.inner_text()
                 if route.startswith("/intake.html?"):
                     assert page.locator('label[for="client-name"]').count() == 1
                     assert page.locator('label[for="client-email"]').count() == 1
