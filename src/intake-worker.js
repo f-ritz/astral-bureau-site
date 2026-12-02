@@ -12,7 +12,7 @@ import { syncStripeRefund } from './refund-sync.js';
 const PRODUCTS = Object.freeze({
   'CARDS-22': { slug: 'five-card', name: 'Five-Card Reading', cents: 2200 },
   'OUTLOOK-28': { slug: 'outlook', name: 'Five-Year Outlook: Written Reading', cents: 2800 },
-  'CARTOMANCY-35': { slug: 'written', name: 'Written Consultation', cents: 3500 },
+  'CARTOMANCY-35': { slug: 'written', name: 'Multi-Question Card Reading', cents: 3500 },
   'LIVE-53': { slug: 'live', name: 'Live Consultation', cents: 5300 }
 });
 
