@@ -3,7 +3,7 @@
 Last reviewed: November 30, 2026. Source of truth for code configuration: `wrangler.jsonc` on `main`. Do not treat a checked box here as proof that a live service works.
 
 ## Customer-facing essentials
-- **Implemented in the repository:** $22 Five-Card Reading (one question), $28 Five-Year Outlook, $35 Written Consultation (up to three questions); all written readings specify delivery within seven **calendar** days of complete intake and confirmed payment.
+- **Implemented in the repository:** $22 Five-Card Reading (one question), $28 Five-Year Outlook, $35 Multi-Question Card Reading (up to three questions); all written readings specify delivery within seven **calendar** days of complete intake and confirmed payment.
 - **Implemented:** $53 Live Consultation is Coming Soon, unbookable; full refunds for written readings until successful delivery.
 - **Implemented:** /business.html, privacy, terms, service policy, refunds and order support (`contactus@astralbureau.com`), privacy (`privacy@astralbureau.com`), written report delivery (`reports@astralbureau.com`).
 - **Reported in prior setup, not reverified by an email delivery test this review:** support and privacy mailboxes receive incoming messages. Verify report delivery email before the site accepts orders.
