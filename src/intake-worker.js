@@ -13,7 +13,16 @@ const PRODUCTS = Object.freeze({
   'CARDS-22': { slug: 'five-card', name: 'Five-Card Reading', cents: 2200 },
   'OUTLOOK-28': { slug: 'outlook', name: 'Five-Year Outlook: Written Reading', cents: 2800 },
   'CARTOMANCY-35': { slug: 'written', name: 'Multi-Question Card Reading', cents: 3500 },
-  'LIVE-53': { slug: 'live', name: 'Live Consultation', cents: 5300 }
+  'LIVE-53': { slug: 'live', name: 'Live Consultation', cents: 5300, available: false },
+  // Premium pricing is staged now; purchases remain explicitly closed until
+  // service-specific intake, delivery, and fulfillment requirements are approved.
+  'REPORT-125': { slug: 'single-system-report', name: 'Single-System Report', cents: 12500, available: false },
+  'SYNASTRY-188': { slug: 'single-system-synastry', name: 'Single-System Synastry Report', cents: 18800, available: false },
+  'REPORT-280': { slug: 'comprehensive-report', name: 'Comprehensive Written Report', cents: 28000, available: false },
+  'SYNASTRY-440': { slug: 'comprehensive-synastry', name: 'Comprehensive Synastry Report', cents: 44000, available: false },
+  'REPORT-CALL-791': { slug: 'report-consultation', name: 'Comprehensive Report + Consultation', cents: 79100, available: false },
+  'ELECTIONAL-1340': { slug: 'electional-one-year', name: 'One-Year Electional Astrology', cents: 134000, available: false },
+  'ELECTIONAL-2240': { slug: 'electional-extended', name: 'Extended Electional Astrology', cents: 224000, available: false }
 });
 
 const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
@@ -72,7 +81,7 @@ function validateIntake(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid intake.');
   const product = PRODUCTS[input.product_code];
   if (!product) throw new Error('Unknown reading.');
-  if (input.product_code === 'LIVE-53') throw new Error('Live consultations are coming soon.');
+  if (product.available === false) throw new Error('This service is coming soon and cannot be ordered yet.');
   if (input.acknowledgment !== true || input.adult_confirmed !== true) {
     throw new Error('Please confirm the service terms and adult eligibility.');
   }
