@@ -47,4 +47,25 @@ assert.equal(await response.text(),'public site');
 env.INTAKE_ENABLED='true';
 r=await getJSON('/api/intake-status');
 assert.equal(r.body.intake_enabled,false);
+// The production site can be open for three written readings while all
+// staged premium products and the original live consultation remain closed.
+const staged = ['LIVE-53','REPORT-125','SYNASTRY-188','REPORT-280',
+  'SYNASTRY-440','REPORT-CALL-791','ELECTIONAL-1340','ELECTIONAL-2240'];
+env.INTAKE_DB = {prepare: () => {throw new Error('Blocked products must not write to D1.');}};
+env.STRIPE_SECRET_KEY = 'sk_test_dummy';
+env.STRIPE_WEBHOOK_SECRET = 'whsec_dummy';
+env.GOOGLE_SERVICE_ACCOUNT_JSON = '{}';
+r=await getJSON('/api/intake-status');
+assert.equal(r.body.intake_enabled,true);
+for (const product_code of staged) {
+  const purchase = new Request(origin+'/api/start-checkout',{
+    method:'POST',
+    headers:{Origin:origin,'Content-Type':'application/json'},
+    body:JSON.stringify({product_code, email:'example@example.com',
+      acknowledgment:true, adult_confirmed:true})
+  });
+  const rejected=await worker.fetch(purchase,env);
+  assert.equal(rejected.status,400, product_code+' must remain unavailable');
+  assert.match((await rejected.json()).error,/coming soon/i);
+}
 console.log('PASS: checkout fails closed and static site remains accessible');

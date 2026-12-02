@@ -21,7 +21,8 @@ thread = Thread(target=server.serve_forever, daemon=True)
 thread.start()
 base = f"http://127.0.0.1:{server.server_port}"
 sizes = [320, 360, 390, 430, 600, 768, 1024]
-routes = ["/", "/intake.html?service=five-card", "/intake.html?service=outlook", "/intake.html?service=written", "/intake.html?service=live", "/intake-complete.html", "/privacy.html", "/terms.html", "/service-policy.html"]
+premium_slugs = ["single-system-report", "single-system-synastry", "comprehensive-report", "comprehensive-synastry", "report-consultation", "electional-one-year", "electional-extended"]
+routes = ["/", "/intake.html?service=five-card", "/intake.html?service=outlook", "/intake.html?service=written", "/intake.html?service=live", *[f"/intake.html?service={slug}" for slug in premium_slugs], "/intake-complete.html", "/privacy.html", "/terms.html", "/service-policy.html"]
 
 try:
     with sync_playwright() as playwright:
@@ -51,12 +52,12 @@ try:
                     assert page.get_by_text("$28", exact=True).is_visible()
                     assert page.locator(".nav a").count() == 4
                     cards = page.locator(".services-grid .service-card")
-                    assert cards.count() == 4
+                    assert cards.count() == 11
                     assert "Five-Card Reading" in cards.nth(0).inner_text()
                     assert "$22" in cards.nth(0).inner_text()
                     assert "Five-Year Outlook" in cards.nth(1).inner_text()
                     assert "$28" in cards.nth(1).inner_text()
-                    assert page.locator(".service-cta").count() == 4
+                    assert page.locator(".service-cta").count() == 11
                     expected = [
                         "/intake.html?service=five-card",
                         "/intake.html?service=outlook",
@@ -65,6 +66,11 @@ try:
                     ]
                     assert [cards.nth(i).get_attribute("href") for i in range(4)] == expected
                     assert "COMING SOON" in cards.nth(3).inner_text()
+                    expected_premium_prices = ["$125", "$188", "$280", "$440", "$791", "$1,340", "$2,240"]
+                    for idx, price in enumerate(expected_premium_prices, start=4):
+                        assert price in cards.nth(idx).inner_text()
+                        assert "COMING SOON" in cards.nth(idx).inner_text()
+                        assert cards.nth(idx).get_attribute("href") is None
                     assert page.locator(".service-card a").count() == 0, "avoid nested clickable links"
                 if route.startswith("/intake.html?"):
                     assert page.locator('label[for="client-name"]').count() == 1
@@ -73,7 +79,7 @@ try:
                     assert page.locator("form").count() == 1
                     assert page.locator(".intake-submit button").is_disabled()
                     assert page.locator('input[id="adult-confirmation"]').count() == 1
-                    if route.endswith("live"):
+                    if route.endswith("live") or any(route.endswith(slug) for slug in premium_slugs):
                         assert "COMING SOON" in page.locator("#intake-notice-title").inner_text()
                     else:
                         assert page.locator("#intake-notice-title").inner_text() in {"Your reading request", "Ordering is temporarily unavailable"}
@@ -95,7 +101,10 @@ try:
                         assert "Within 1 week of complete intake and payment" in page.locator("#service-delivery").inner_text()
                     if route.endswith("live"):
                         assert "$53" in page.locator("#service-price").inner_text()
-                        assert page.locator("#live-fields").is_visible()
+                        assert not page.locator("#live-fields").is_visible()
+                if any(route.endswith(slug) for slug in premium_slugs):
+                    assert not page.locator("#contact-fields").is_visible()
+                    assert not page.locator("#agreement-fields").is_visible()
             page.close()
             print(f"PASS: {width}px (all pages)")
         browser.close()

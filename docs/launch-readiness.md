@@ -5,6 +5,7 @@ Last reviewed: November 30, 2026. Source of truth for code configuration: `wrang
 ## Customer-facing essentials
 - **Implemented in the repository:** $22 Five-Card Reading (one question), $28 Five-Year Outlook, $35 Multi-Question Card Reading (up to three questions); all written readings specify delivery within seven **calendar** days of complete intake and confirmed payment.
 - **Implemented:** $53 Live Consultation is Coming Soon, unbookable; full refunds for written readings until successful delivery.
+- **Catalogued, explicitly blocked:** seven planned premium services at $125, $188, $280, $440, $791, $1,340 and $2,240. The $791 bundle includes a comprehensive three-system report and a 30-minute consultation; $188 is single-system synastry, $440 is comprehensive three-system synastry. All seven are Coming Soon, not accepting intake or payment. Server product registry contains fixed prices and an explicit `available:false` guard; finish premium service-specific intake and fulfillment requirements before any future activation.
 - **Implemented:** /business.html, privacy, terms, service policy, refunds and order support (`contactus@astralbureau.com`), privacy (`privacy@astralbureau.com`), written report delivery (`reports@astralbureau.com`).
 - **Reported in prior setup, not reverified by an email delivery test this review:** support and privacy mailboxes receive incoming messages. Verify report delivery email before the site accepts orders.
 

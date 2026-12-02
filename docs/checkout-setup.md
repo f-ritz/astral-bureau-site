@@ -9,6 +9,7 @@
    - `outlook`: OUTLOOK-28 — Five-Year Outlook, birth date required, $28 written 1–3-page PDF.
    - `written`: CARTOMANCY-35 — up to three questions (first required), $35 Multi-Question Card Reading.
    - `live`: LIVE-53 — a main topic, time zone, and optional scheduling preferences, $53 30-minute live consultation.
+   - **Blocked premium products (catalogue and pricing staged; no checkout accepted):** REPORT-125 ($125 single-system personal), SYNASTRY-188 ($188 single-system compatibility), REPORT-280 ($280 three-system personal), SYNASTRY-440 ($440 three-system compatibility), REPORT-CALL-791 ($791 full report plus 30-minute call), ELECTIONAL-1340 ($1,340 one-year planning), and ELECTIONAL-2240 ($2,240 extended five-/ten-year planning). These names/prices are defined in the Worker and intake frontend but `available:false` rejects direct API requests. Completing full product-specific intake, delivery SLAs, tax terms and any required report fulfillment configuration needs a later explicitly authorized launch before opening payments.
 2. The form asks for a required email and optional **Name**, which can be a nickname. No legal name requirement.
 3. Once activated, `POST /api/start-checkout` validates intake and adult eligibility, temporarily stores it in **Cloudflare D1**, creates a **new Stripe Checkout Session** at the server-fixed product price, and redirects to Stripe.
 4. **No intake is written to Google Sheets before payment.** A customer returning to `/intake-complete.html` alone is not proof of payment.
