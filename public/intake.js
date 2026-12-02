@@ -36,16 +36,16 @@
     },
     written: {
       code: "CARTOMANCY-35",
-      name: "Written Consultation",
-      description: "Personalized written cartomancy exploring up to three questions.",
+      name: "Multi-Question Card Reading",
+      description: "A personalized card reading for up to three questions.",
       kind: "Written cartomancy",
       price: "$35 USD",
       format: "Written interpretation",
       delivery: "Within 1 week of complete intake and payment",
       lede: "Tell us up to three questions you want explored through the cards.",
       cardHelp: "One question is required. You may add up to two more questions.",
-      fulfillment: "The $35 Written Consultation is delivered within 1 week (7 calendar days) after complete intake and verified payment.",
-      label: "WRITTEN CONSULTATION / 03",
+      fulfillment: "The $35 Multi-Question Card Reading is delivered within 1 week (7 calendar days) after complete intake and verified payment.",
+      label: "MULTI-QUESTION CARD READING / 03",
       formCode: "FORM 003 / WRITTEN CARTOMANCY"
     },
     live: {

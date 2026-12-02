@@ -7,7 +7,7 @@
 1. Every catalogue card links to `/intake.html?service=...`:
    - `five-card`: CARDS-22 — Five-Card Reading, **one** required focused question, $22.
    - `outlook`: OUTLOOK-28 — Five-Year Outlook, birth date required, $28 written 1–3-page PDF.
-   - `written`: CARTOMANCY-35 — up to three questions (first required), $35 written consultation.
+   - `written`: CARTOMANCY-35 — up to three questions (first required), $35 Multi-Question Card Reading.
    - `live`: LIVE-53 — a main topic, time zone, and optional scheduling preferences, $53 30-minute live consultation.
 2. The form asks for a required email and optional **Name**, which can be a nickname. No legal name requirement.
 3. Once activated, `POST /api/start-checkout` validates intake and adult eligibility, temporarily stores it in **Cloudflare D1**, creates a **new Stripe Checkout Session** at the server-fixed product price, and redirects to Stripe.
