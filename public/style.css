@@ -52,3 +52,11 @@ a.service-card .service-cta{cursor:inherit}
 
 /* Delivery estimates sit under each catalogue card's scope and above its price. */
 .service-meta .service-eta{display:block;font-family:"IBM Plex Sans",Arial,sans-serif;font-size:9px;font-weight:500;line-height:1.6;letter-spacing:.08em;color:var(--gold);margin-top:7px}
+
+/* One consistent top navigation on public, intake, and policy pages. */
+.site-header .nav,.legal-header .legal-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px 18px;min-width:0}
+.site-header .nav a,.legal-header .legal-nav a{white-space:nowrap}
+.site-header .nav a[aria-current="page"],.legal-header .legal-nav a[aria-current="page"]{color:var(--gold)}
+@media(max-width:720px){
+  .site-header .nav,.legal-header .legal-nav{justify-content:flex-start;gap:12px 18px}
+}
