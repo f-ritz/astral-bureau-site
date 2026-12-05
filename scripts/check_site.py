@@ -46,7 +46,7 @@ for page, parsed in pages.items():
         if url.scheme or url.netloc or href.startswith(("mailto:", "tel:")):
             continue
         path = url.path.strip("/")
-        target = (SITE / path) if path else (SITE / page)
+        target = (SITE / path) if path else (SITE / "index.html" if url.path == "/" else SITE / page)
         if path and not target.exists():
             raise AssertionError(f"{page}: broken internal link {href}")
         if url.fragment and (target.name in pages) and url.fragment not in pages[target.name].ids:
