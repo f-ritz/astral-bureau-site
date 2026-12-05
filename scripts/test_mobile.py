@@ -76,7 +76,7 @@ try:
                         assert cards.nth(idx).get_attribute("href") is None
                     assert page.locator(".service-card a").count() == 0, "avoid nested clickable links"
                     faq = page.locator(".faq-items details").filter(has=page.locator("summary", has_text="How do I book or pay?"))
-                    assert "Each product lists its estimated delivery time." in faq.inner_text()
+                    assert "Each product lists its estimated delivery time." in faq.text_content()
                 if route.startswith("/intake.html?"):
                     assert page.locator('label[for="client-name"]').count() == 1
                     assert page.locator('label[for="client-email"]').count() == 1
